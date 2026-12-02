@@ -5,12 +5,6 @@
 USE master;
 GO
 
-ALTER DATABASE model SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-GO
-
-ALTER DATABASE model SET MULTI_USER;
-GO
-
 IF DB_ID('HomestayDB') IS NOT NULL
 BEGIN
     ALTER DATABASE HomestayDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
@@ -131,6 +125,19 @@ CREATE TABLE ThanhToan (
 );
 GO
 
+-- Bam mat khau SHA-256 hex 64 ky tu (khop 1-1 voi PasswordUtil.hash trong Java)
+CREATE FUNCTION fn_HashPassword (@plain VARCHAR(100))
+RETURNS VARCHAR(64)
+AS
+BEGIN
+    IF @plain IS NULL RETURN NULL;
+    -- Neu da la chuoi SHA-256 hex 64 ky tu thi giu nguyen (tranh bam 2 lan)
+    IF LEN(@plain) = 64 AND @plain NOT LIKE '%[^0-9a-fA-F]%'
+        RETURN LOWER(@plain);
+    RETURN LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', @plain), 2));
+END
+GO
+
 /* ================= 2. DU LIEU MAU ================= */
 INSERT INTO VaiTro(tenVaiTro, moTa) VALUES
  (N'Admin', N'Quản trị viên'),
@@ -138,28 +145,37 @@ INSERT INTO VaiTro(tenVaiTro, moTa) VALUES
  (N'User', N'Khách hàng');
 
 INSERT INTO TaiKhoan(username, password, email, idVaiTro) VALUES
- ('admin',  '123', 'admin@homestay.com', 1),
- ('nv01',   '123', 'nv01@homestay.com',  2),
- ('khach01','123', 'khach01@gmail.com',  3);
+ ('admin',  dbo.fn_HashPassword('123'), 'admin@lunahomestay.vn', 1),
+ ('nv01',   dbo.fn_HashPassword('123'), 'nv01@lunahomestay.vn',  2),
+ ('khach01',dbo.fn_HashPassword('123'), 'khach01@gmail.com',  3);
 
 INSERT INTO NhanVien(hoTen, sdt, chucVu, idTaiKhoan) VALUES
- (N'Nguyễn Quản Trị', '0900000001', N'Admin', 1),
- (N'Trần Lễ Tân',     '0900000002', N'Lễ tân', 2);
+ (N'Nguyễn Quản Trị', '0902845758', N'Admin', 1),
+ (N'Trần Lễ Tân',     '0902845759', N'Lễ tân', 2);
 
 INSERT INTO KhachHang(hoTen, sdt, cccd, diaChi, idTaiKhoan) VALUES
- (N'Lê Văn Khách', '0911111111', '079012345678', N'TP.HCM', 3);
+ (N'Lê Văn Minh', '0911111111', '079012345678', N'TP.HCM', 3);
 
 INSERT INTO LoaiPhong(tenLoai, gia, sucChua, moTa) VALUES
- (N'Phòng đơn',  300000, 1, N'1 giường đơn'),
- (N'Phòng đôi',  500000, 2, N'1 giường đôi'),
- (N'Phòng gia đình', 800000, 4, N'2 giường đôi');
+ (N'Phòng Đơn Rừng Thông',       450000, 1, N'1 giường đơn gỗ thông, cửa kính đón nắng sớm, bàn đọc sách, wifi tốc độ cao'),
+ (N'Phòng Đôi Ánh Trăng',        750000, 2, N'1 giường Queen, ban công hướng thung lũng, nước nóng, trà chiều miễn phí'),
+ (N'Phòng Gia Đình Đồi Mây',    1250000, 4, N'2 giường Queen rộng rãi, góc sinh hoạt chung, cửa kính toàn cảnh rừng thông'),
+ (N'Bungalow Gỗ Riêng Tư',      1450000, 2, N'Nhà gỗ tách biệt có giếng trời ngắm sao, sân hiên riêng, không gian yên tĩnh'),
+ (N'Suite Toàn Cảnh Thung Lũng',2100000, 4, N'Phòng VIP diện tích lớn, bồn tắm ngâm hướng đồi thông, khu tiếp khách và bếp nhỏ');
 
 INSERT INTO Phong(soPhong, hinhAnh, idLoaiPhong) VALUES
- ('P101', 'p101.jpg', 1), ('P102', 'p102.jpg', 2),
- ('P201', 'p201.jpg', 2), ('P202', 'p202.jpg', 3);
+ ('P101', 'no-image.svg', 1), ('P102', 'no-image.svg', 2),
+ ('P201', 'no-image.svg', 2), ('P202', 'no-image.svg', 3);
 
 INSERT INTO DichVu(tenDichVu, donGia) VALUES
- (N'Giặt ủi', 30000), (N'Ăn sáng', 50000), (N'Thuê xe máy', 150000);
+ (N'Giặt ủi', 30000),
+ (N'Ăn sáng đặc sản Đà Lạt', 65000),
+ (N'Thuê xe máy theo ngày', 150000),
+ (N'Set BBQ sân vườn buổi tối', 350000),
+ (N'Đốt lửa trại & khoai nướng', 180000),
+ (N'Trà thảo mộc & bánh ngọt tại phòng', 90000),
+ (N'Trang trí phòng kỷ niệm', 250000),
+ (N'Đưa đón sân bay Liên Khương', 300000);
 GO
 
 /* ================= 3. FUNCTION ================= */
@@ -216,7 +232,7 @@ BEGIN
         THROW 50001, N'Tên đăng nhập đã tồn tại', 1;
     BEGIN TRAN;
         INSERT INTO TaiKhoan(username, password, email, idVaiTro)
-        VALUES (@username, @password, @email, (SELECT idVaiTro FROM VaiTro WHERE tenVaiTro = N'User'));
+        VALUES (@username, dbo.fn_HashPassword(@password), @email, (SELECT idVaiTro FROM VaiTro WHERE tenVaiTro = N'User'));
         DECLARE @idTK INT = SCOPE_IDENTITY();
         INSERT INTO KhachHang(hoTen, sdt, cccd, diaChi, idTaiKhoan)
         VALUES (@hoTen, @sdt, @cccd, @diaChi, @idTK);
@@ -235,7 +251,7 @@ BEGIN
     JOIN VaiTro vt ON vt.idVaiTro = tk.idVaiTro
     LEFT JOIN KhachHang kh ON kh.idTaiKhoan = tk.idTaiKhoan
     LEFT JOIN NhanVien  nv ON nv.idTaiKhoan = tk.idTaiKhoan
-    WHERE tk.username = @username AND tk.password = @password
+    WHERE tk.username = @username AND tk.password = dbo.fn_HashPassword(@password)
       AND tk.trangThai = N'Hoạt động';
 END
 GO
@@ -243,9 +259,9 @@ GO
 CREATE PROCEDURE sp_DoiMatKhau @idTaiKhoan INT, @matKhauCu VARCHAR(100), @matKhauMoi VARCHAR(100)
 AS
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM TaiKhoan WHERE idTaiKhoan = @idTaiKhoan AND password = @matKhauCu)
+    IF NOT EXISTS (SELECT 1 FROM TaiKhoan WHERE idTaiKhoan = @idTaiKhoan AND password = dbo.fn_HashPassword(@matKhauCu))
         THROW 50002, N'Mật khẩu cũ không đúng', 1;
-    UPDATE TaiKhoan SET password = @matKhauMoi WHERE idTaiKhoan = @idTaiKhoan;
+    UPDATE TaiKhoan SET password = dbo.fn_HashPassword(@matKhauMoi) WHERE idTaiKhoan = @idTaiKhoan;
 END
 GO
 
@@ -319,7 +335,7 @@ CREATE PROCEDURE sp_TimKiemPhong
     @idLoaiPhong INT = NULL, @sucChua INT = NULL, @giaToiDa DECIMAL(18,0) = NULL
 AS
 BEGIN
-    SELECT p.idPhong, p.soPhong, p.hinhAnh, lp.tenLoai, lp.gia, lp.sucChua, lp.moTa
+    SELECT p.idPhong, p.soPhong, p.trangThai, p.hinhAnh, p.idLoaiPhong, lp.tenLoai, lp.gia, lp.sucChua, lp.moTa
     FROM Phong p JOIN LoaiPhong lp ON lp.idLoaiPhong = p.idLoaiPhong
     WHERE (@idLoaiPhong IS NULL OR p.idLoaiPhong = @idLoaiPhong)
       AND (@sucChua     IS NULL OR lp.sucChua >= @sucChua)
@@ -458,6 +474,9 @@ CREATE PROCEDURE sp_ThanhToan
     @idHoaDon INT, @soTien DECIMAL(18,0), @phuongThuc NVARCHAR(30), @idNhanVien INT = NULL
 AS
 BEGIN
+    IF EXISTS (SELECT 1 FROM HoaDon WHERE idHoaDon = @idHoaDon AND trangThai = N'Đã hủy')
+        THROW 50013, N'Không thể thanh toán cho hóa đơn đã hủy', 1;
+
     INSERT INTO ThanhToan(soTien, phuongThuc, idHoaDon, idNhanVien)
     VALUES (@soTien, @phuongThuc, @idHoaDon, @idNhanVien);
 
@@ -486,19 +505,55 @@ AS
     ORDER BY h.ngayLap DESC;
 GO
 
--- Bao cao tai chinh theo ngay
+-- Admin huy hoa don (Lab 6 Bai 1)
+CREATE PROCEDURE sp_HuyHoaDon @idHoaDon INT
+AS
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM HoaDon WHERE idHoaDon = @idHoaDon)
+        THROW 50011, N'Không tìm thấy hóa đơn', 1;
+    IF EXISTS (SELECT 1 FROM HoaDon WHERE idHoaDon = @idHoaDon AND trangThai = N'Đã hủy')
+        THROW 50012, N'Hóa đơn này đã bị hủy trước đó', 1;
+    UPDATE HoaDon SET trangThai = N'Đã hủy' WHERE idHoaDon = @idHoaDon;
+END
+GO
+
+-- Bao cao tai chinh theo ngay (bo qua hoa don da huy)
 CREATE PROCEDURE sp_BaoCaoTaiChinh @tuNgay DATE, @denNgay DATE
 AS
 BEGIN
-    SELECT CAST(ngayThanhToan AS DATE) AS ngay, COUNT(*) AS soGiaoDich, SUM(soTien) AS doanhThu
-    FROM ThanhToan
-    WHERE CAST(ngayThanhToan AS DATE) BETWEEN @tuNgay AND @denNgay
-    GROUP BY CAST(ngayThanhToan AS DATE)
+    SELECT CAST(t.ngayThanhToan AS DATE) AS ngay, COUNT(*) AS soGiaoDich, SUM(t.soTien) AS doanhThu
+    FROM ThanhToan t
+    JOIN HoaDon h ON h.idHoaDon = t.idHoaDon
+    WHERE h.trangThai <> N'Đã hủy'
+      AND CAST(t.ngayThanhToan AS DATE) BETWEEN @tuNgay AND @denNgay
+    GROUP BY CAST(t.ngayThanhToan AS DATE)
     ORDER BY ngay;
 
-    SELECT ISNULL(SUM(soTien), 0) AS tongDoanhThu
-    FROM ThanhToan
-    WHERE CAST(ngayThanhToan AS DATE) BETWEEN @tuNgay AND @denNgay;
+    SELECT ISNULL(SUM(t.soTien), 0) AS tongDoanhThu
+    FROM ThanhToan t
+    JOIN HoaDon h ON h.idHoaDon = t.idHoaDon
+    WHERE h.trangThai <> N'Đã hủy'
+      AND CAST(t.ngayThanhToan AS DATE) BETWEEN @tuNgay AND @denNgay;
+END
+GO
+
+-- Top 5 phong dat nhieu nhat (Lab 6 Bai 2)
+CREATE PROCEDURE sp_Top5PhongDatNhieuNhat
+    @tuNgay DATE = NULL, @denNgay DATE = NULL
+AS
+BEGIN
+    SELECT TOP 5
+           p.idPhong, p.soPhong, lp.tenLoai, lp.gia,
+           COUNT(d.idDatPhong) AS soLuotDat,
+           ISNULL(SUM(dbo.fn_TinhTienPhong(d.idDatPhong)), 0) AS tongTienPhong
+    FROM Phong p
+    JOIN LoaiPhong lp ON lp.idLoaiPhong = p.idLoaiPhong
+    JOIN DatPhong d ON d.idPhong = p.idPhong
+    WHERE d.trangThai <> N'Đã hủy'
+      AND (@tuNgay IS NULL OR CAST(d.ngayDat AS DATE) >= @tuNgay)
+      AND (@denNgay IS NULL OR CAST(d.ngayDat AS DATE) <= @denNgay)
+    GROUP BY p.idPhong, p.soPhong, lp.tenLoai, lp.gia
+    ORDER BY soLuotDat DESC, tongTienPhong DESC;
 END
 GO
 
@@ -530,75 +585,111 @@ GO
 
 /* ---- Tai khoan, nhan vien, khach hang ---- */
 INSERT INTO TaiKhoan(username, password, email, idVaiTro) VALUES
- ('nv02',    '123', 'nv02@homestay.com',  2),
- ('khach02', '123', 'khach02@gmail.com',  3),
- ('khach03', '123', 'khach03@gmail.com',  3),
- ('khach04', '123', 'khach04@gmail.com',  3);
+ ('nv02',    dbo.fn_HashPassword('123'), 'nv02@lunahomestay.vn', 2),
+ ('khach02', dbo.fn_HashPassword('123'), 'khach02@gmail.com',    3),
+ ('khach03', dbo.fn_HashPassword('123'), 'khach03@gmail.com',    3),
+ ('khach04', dbo.fn_HashPassword('123'), 'khach04@gmail.com',    3),
+ ('khach05', dbo.fn_HashPassword('123'), 'khach05@gmail.com',    3),
+ ('khach06', dbo.fn_HashPassword('123'), 'khach06@gmail.com',    3);
 
 INSERT INTO NhanVien(hoTen, sdt, chucVu, idTaiKhoan) VALUES
- (N'Phạm Thu Ngân', '0900000003', N'Thu ngân',
+ (N'Phạm Thu Ngân', '0902845760', N'Thu ngân',
   (SELECT idTaiKhoan FROM TaiKhoan WHERE username = 'nv02'));
 
 INSERT INTO KhachHang(hoTen, sdt, cccd, diaChi, idTaiKhoan) VALUES
  (N'Nguyễn Thị Mai', '0922222222', '079022222222', N'Đà Nẵng',  (SELECT idTaiKhoan FROM TaiKhoan WHERE username = 'khach02')),
  (N'Trần Minh Tuấn', '0933333333', '079033333333', N'Hà Nội',   (SELECT idTaiKhoan FROM TaiKhoan WHERE username = 'khach03')),
- (N'Võ Hoàng Long',  '0944444444', '079044444444', N'Cần Thơ',  (SELECT idTaiKhoan FROM TaiKhoan WHERE username = 'khach04'));
+ (N'Võ Hoàng Long',  '0944444444', '079044444444', N'Cần Thơ',  (SELECT idTaiKhoan FROM TaiKhoan WHERE username = 'khach04')),
+ (N'Phạm Thảo Vy',   '0966666666', '079066666666', N'Đà Nẵng',  (SELECT idTaiKhoan FROM TaiKhoan WHERE username = 'khach05')),
+ (N'Lý Minh Anh',    '0977777777', '079077777777', N'TP.HCM',   (SELECT idTaiKhoan FROM TaiKhoan WHERE username = 'khach06'));
 
 -- Khach vang lai (dat truc tiep, chua co tai khoan)
 INSERT INTO KhachHang(hoTen, sdt, cccd, diaChi) VALUES
  (N'Đặng Quốc Bảo', '0955555555', '079055555555', N'Đồng Nai');
 
-/* ---- Them phong ---- */
+/* ---- Them phong (tong 12 phong thuoc 5 hang phong) ---- */
 INSERT INTO Phong(soPhong, hinhAnh, idLoaiPhong, trangThai) VALUES
- ('P301', 'p301.jpg', 1, N'Bảo trì'),
- ('P302', 'p302.jpg', 3, N'Trống');
+ ('P103', 'no-image.svg', 1, N'Trống'),
+ ('P104', 'no-image.svg', 1, N'Bảo trì'),
+ ('P203', 'no-image.svg', 2, N'Đang ở'),
+ ('P204', 'no-image.svg', 3, N'Trống'),
+ ('B01',  'no-image.svg', 4, N'Trống'),
+ ('B02',  'no-image.svg', 4, N'Đang ở'),
+ ('S01',  'no-image.svg', 5, N'Trống'),
+ ('S02',  'no-image.svg', 5, N'Trống');
 
-/* ---- Dat phong (id 1..7, theo thu tu insert) ----
-   KH id: 1=khach01, 2=Mai, 3=Tuan, 4=Long, 5=Bao (vang lai)
-   Phong id: 1=P101, 2=P102, 3=P201, 4=P202 */
+/* ---- Dat phong (id 1..10, theo thu tu insert) ----
+   KH id: 1=Minh(khach01), 2=Mai, 3=Tuan, 4=Long, 5=ThaoVy, 6=MinhAnh, 7=Bao(vang lai)
+   Phong id: 1=P101, 2=P102, 3=P201, 4=P202, 5=P103, 6=P104, 7=P203, 8=P204, 9=B01, 10=B02, 11=S01, 12=S02 */
 INSERT INTO DatPhong(ngayDat, ngayCheckin, ngayCheckout, hinhThuc, trangThai, giaPhong, idKhachHang, idPhong, idNhanVien) VALUES
- ('2026-10-01', '2026-10-05', '2026-10-08', N'Online',    N'Đã trả phòng',  500000, 1, 2, 2),
- ('2026-10-12', '2026-10-12', '2026-10-14', N'Trực tiếp', N'Đã trả phòng',  500000, 2, 3, 2),
- ('2026-10-15', '2026-10-20', '2026-10-25', N'Online',    N'Đã trả phòng',  800000, 3, 4, 3),
- ('2026-11-12', '2026-11-12', '2026-11-15', N'Trực tiếp', N'Đã nhận phòng', 300000, 5, 1, 2),
- ('2026-11-10', '2026-11-20', '2026-11-22', N'Online',    N'Đã đặt',        500000, 1, 2, NULL),
- ('2026-11-11', '2026-12-01', '2026-12-03', N'Online',    N'Đã đặt',        800000, 4, 4, NULL),
- ('2026-11-01', '2026-11-05', '2026-11-07', N'Online',    N'Đã hủy',        500000, 2, 3, NULL);
+ ('2026-10-01', '2026-10-05', '2026-10-08', N'Online',    N'Đã trả phòng',   750000, 1,  2, 2),
+ ('2026-10-12', '2026-10-12', '2026-10-14', N'Trực tiếp', N'Đã trả phòng',   750000, 2,  3, 2),
+ ('2026-10-15', '2026-10-20', '2026-10-25', N'Online',    N'Đã trả phòng',  1250000, 3,  4, 3),
+ ('2026-11-01', '2026-11-02', '2026-11-04', N'Online',    N'Đã trả phòng',  1450000, 5,  9, 2),
+ ('2026-11-08', '2026-11-10', '2026-11-13', N'Online',    N'Đã trả phòng',  2100000, 6, 11, 3),
+ ('2026-11-16', '2026-11-18', '2026-11-20', N'Trực tiếp', N'Đã trả phòng',  2100000, 7, 12, 2),
+ ('2026-11-30', '2026-11-30', '2026-12-03', N'Trực tiếp', N'Đã nhận phòng',  450000, 7,  1, 2),
+ ('2026-12-01', '2026-12-01', '2026-12-04', N'Online',    N'Đã nhận phòng',  750000, 4,  7, 2),
+ ('2026-12-01', '2026-12-01', '2026-12-03', N'Online',    N'Đã nhận phòng', 1450000, 2, 10, 3),
+ ('2026-12-02', '2026-12-12', '2026-12-14', N'Online',    N'Đã đặt',         750000, 1,  2, NULL);
 
--- Phong dang co khach o
-UPDATE Phong SET trangThai = N'Đang ở' WHERE idPhong = 1;
+-- Phong dang co khach o (khop voi cac don 'Đã nhận phòng' o tren: P101, P203, B02)
+UPDATE Phong SET trangThai = N'Đang ở' WHERE idPhong IN (1, 7, 10);
 
-/* ---- Dich vu su dung (DichVu id: 1=Giat ui, 2=An sang, 3=Thue xe may) ---- */
+/* ---- Dich vu su dung ---- */
 INSERT INTO ChiTietDichVu(soLuong, donGia, trangThai, idDatPhong, idDichVu) VALUES
- (3,  50000, N'Đã xử lý', 1, 2),
+ (3,  65000, N'Đã xử lý', 1, 2),
  (2,  30000, N'Đã xử lý', 1, 1),
+ (2,  90000, N'Đã xử lý', 2, 6),
  (2, 150000, N'Đã xử lý', 3, 3),
- (4,  50000, N'Đã xử lý', 3, 2),
- (1,  30000, N'Chờ xử lý', 4, 1),
- (2,  50000, N'Đã xử lý', 4, 2);
+ (4,  65000, N'Đã xử lý', 3, 2),
+ (1, 350000, N'Đã xử lý', 3, 4),
+ (1, 180000, N'Đã xử lý', 4, 5),
+ (2,  65000, N'Đã xử lý', 4, 2),
+ (1, 250000, N'Đã xử lý', 5, 7),
+ (1, 300000, N'Đã xử lý', 5, 8),
+ (1, 350000, N'Đã xử lý', 6, 4),
+ (1,  30000, N'Chờ xử lý', 7, 1),
+ (2,  65000, N'Đã xử lý', 7, 2),
+ (1, 150000, N'Đã xử lý', 8, 3);
 
 /* ---- Hoa don + thanh toan (dung luon procedure de tinh tien) ---- */
-EXEC sp_LapHoaDon 1;   -- 1.710.000
-EXEC sp_LapHoaDon 2;   -- 1.000.000
-EXEC sp_LapHoaDon 3;   -- 4.500.000
+EXEC sp_LapHoaDon 1;   -- 2.505.000
+EXEC sp_LapHoaDon 2;   -- 1.680.000
+EXEC sp_LapHoaDon 3;   -- 7.160.000
+EXEC sp_LapHoaDon 4;   -- 3.210.000
+EXEC sp_LapHoaDon 5;   -- 6.850.000
+EXEC sp_LapHoaDon 6;   -- 4.550.000
 
-EXEC sp_ThanhToan 1, 1710000, N'Tiền mặt',    2;      -- thanh toan du tai quay
-EXEC sp_ThanhToan 2, 1000000, N'Chuyển khoản', NULL;  -- khach tu thanh toan online
-EXEC sp_ThanhToan 3, 2000000, N'Chuyển khoản', 3;     -- thanh toan mot phan
+EXEC sp_ThanhToan 1, 2505000, N'Tiền mặt',     2;      -- thanh toan du tai quay
+EXEC sp_ThanhToan 2, 1680000, N'Chuyển khoản', NULL;   -- khach tu thanh toan online
+EXEC sp_ThanhToan 3, 4000000, N'Chuyển khoản', 3;      -- thanh toan mot phan
+EXEC sp_ThanhToan 4, 3210000, N'Chuyển khoản', NULL;
+EXEC sp_ThanhToan 5, 6850000, N'Chuyển khoản', 3;
+EXEC sp_ThanhToan 6, 4550000, N'Tiền mặt',     2;
 
 -- Chinh ngay cho hop ly (de bao cao theo ngay co du lieu)
 UPDATE HoaDon SET ngayLap = '2026-10-08' WHERE idHoaDon = 1;
 UPDATE HoaDon SET ngayLap = '2026-10-14' WHERE idHoaDon = 2;
 UPDATE HoaDon SET ngayLap = '2026-10-25' WHERE idHoaDon = 3;
+UPDATE HoaDon SET ngayLap = '2026-11-04' WHERE idHoaDon = 4;
+UPDATE HoaDon SET ngayLap = '2026-11-13' WHERE idHoaDon = 5;
+UPDATE HoaDon SET ngayLap = '2026-11-20' WHERE idHoaDon = 6;
 UPDATE ThanhToan SET ngayThanhToan = '2026-10-08' WHERE idHoaDon = 1;
 UPDATE ThanhToan SET ngayThanhToan = '2026-10-14' WHERE idHoaDon = 2;
 UPDATE ThanhToan SET ngayThanhToan = '2026-10-25' WHERE idHoaDon = 3;
+UPDATE ThanhToan SET ngayThanhToan = '2026-11-04' WHERE idHoaDon = 4;
+UPDATE ThanhToan SET ngayThanhToan = '2026-11-13' WHERE idHoaDon = 5;
+UPDATE ThanhToan SET ngayThanhToan = '2026-11-20' WHERE idHoaDon = 6;
 
 /* ---- Danh gia ---- */
 INSERT INTO DanhGia(soSaoPhong, soSaoDichVu, noiDung, ngayDanhGia, idDatPhong) VALUES
- (5, 4, N'Phòng sạch sẽ, thoáng mát, nhân viên thân thiện', '2026-10-09', 1),
- (4, 4, N'Phòng ổn, giá hợp lý',                          '2026-10-15', 2),
- (3, 4, N'Phòng hơi ồn buổi tối nhưng dịch vụ tốt',        '2026-10-26', 3);
+ (5, 5, N'Phòng sạch sẽ, thơm mùi gỗ thông nhẹ, tối ngồi sân vườn đốt lửa trại ngắm trăng rất bình yên.', '2026-10-09', 1),
+ (5, 4, N'Giá niêm yết rõ ràng, ban công nhìn ra đồi thông buổi sáng có sương rất đẹp.',                     '2026-10-15', 2),
+ (4, 5, N'Gia đình đi 4 người ở rộng rãi, bữa sáng và BBQ sân vườn làm rất vừa miệng.',                     '2026-10-26', 3),
+ (5, 5, N'Bungalow tách biệt yên tĩnh tuyệt đối, tối có trà thảo mộc và bánh ngọt miễn phí cực thích.',     '2026-11-05', 4),
+ (5, 5, N'Suite có bồn tắm hướng thung lũng cực chill, lễ tân hỗ trợ nhiệt tình từ lúc đón sân bay.',      '2026-11-14', 5),
+ (5, 4, N'Check-in nhanh gọn, không gian ấm cúng đúng chất nghỉ dưỡng cao nguyên.',                          '2026-11-21', 6);
 GO
 
 /* ---- Kiem tra nhanh ---- */

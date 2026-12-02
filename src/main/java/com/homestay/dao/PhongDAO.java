@@ -111,8 +111,9 @@ public class PhongDAO implements CrudDAO<Phong, Integer> {
                 Phong p = Phong.builder()
                         .idPhong(rs.getInt("idPhong"))
                         .soPhong(rs.getString("soPhong"))
+                        .trangThai(rs.getString("trangThai"))
                         .hinhAnh(rs.getString("hinhAnh"))
-                        .trangThai("Trống")
+                        .idLoaiPhong(rs.getInt("idLoaiPhong"))
                         .build();
                 list.add(p);
             }

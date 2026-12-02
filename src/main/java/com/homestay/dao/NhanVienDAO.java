@@ -69,4 +69,26 @@ public class NhanVienDAO implements CrudDAO<NhanVien, Integer> {
         }
         return null;
     }
+
+    /** Tìm nhân viên theo idTaiKhoan (trả về null nếu không phải nhân viên) */
+    public NhanVien findByTaiKhoan(Integer idTaiKhoan) {
+        if (idTaiKhoan == null) {
+            return null;
+        }
+        String sql = "SELECT * FROM NhanVien WHERE idTaiKhoan = ?";
+        try {
+            ResultSet rs = JdbcUtil.executeQuery(sql, idTaiKhoan);
+            if (rs.next()) {
+                return new NhanVien(
+                        rs.getInt("idNhanVien"),
+                        rs.getString("hoTen"),
+                        rs.getString("sdt"),
+                        rs.getString("chucVu"),
+                        rs.getInt("idTaiKhoan"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 }

@@ -71,4 +71,27 @@ public class KhachHangDAO implements CrudDAO<KhachHang, Integer> {
         }
         return null;
     }
+
+    /** Tìm khách hàng theo idTaiKhoan (trả về null nếu chưa có hồ sơ) */
+    public KhachHang findByTaiKhoan(Integer idTaiKhoan) {
+        if (idTaiKhoan == null) {
+            return null;
+        }
+        String sql = "SELECT * FROM KhachHang WHERE idTaiKhoan = ?";
+        try {
+            ResultSet rs = JdbcUtil.executeQuery(sql, idTaiKhoan);
+            if (rs.next()) {
+                return new KhachHang(
+                        rs.getInt("idKhachHang"),
+                        rs.getString("hoTen"),
+                        rs.getString("sdt"),
+                        rs.getString("cccd"),
+                        rs.getString("diaChi"),
+                        rs.getInt("idTaiKhoan"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 }

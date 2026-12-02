@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+  <rect width="400" height="260" fill="#EFE8DA"/>
+  <circle cx="200" cy="108" r="46" fill="#111517" stroke="#E2BE7D" stroke-width="1.5"/>
+  <circle cx="200" cy="108" r="40" fill="none" stroke="#E2BE7D" stroke-opacity="0.35" stroke-width="1"/>
+  <path d="M204 82 A24 24 0 1 0 222 124 A19 19 0 1 1 204 82 Z" fill="#E2BE7D"/>
+  <path d="M214 91 L216.2 96.8 L222 99 L216.2 101.2 L214 107 L211.8 101.2 L206 99 L211.8 96.8 Z" fill="#D4784B"/>
+  <text x="200" y="182" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="14" letter-spacing="1.5" fill="#1D1C1A" text-anchor="middle">LUNA HOMESTAY</text>
+  <text x="200" y="204" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="12.5" fill="#5A554E" text-anchor="middle">Đang cập nhật hình ảnh phòng</text>
+</svg>

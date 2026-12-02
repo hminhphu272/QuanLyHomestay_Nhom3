@@ -1,4 +1,4 @@
-package com.homestay.util;
+package com.homestay.filter;
 
 import java.io.IOException;
 import jakarta.servlet.Filter;
@@ -8,7 +8,8 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.annotation.WebFilter;
 
-@WebFilter("/*")
+/** Xử lý tiếng Việt cho mọi request/response (Lab4 - Bài 2) */
+@WebFilter(filterName = "Utf8Filter", urlPatterns = "/*")
 public class Utf8Filter implements Filter {
     @Override
     public void doFilter(ServletRequest req, ServletResponse resp, FilterChain chain)
