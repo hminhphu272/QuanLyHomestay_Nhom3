@@ -1,6 +1,7 @@
 package com.homestay.dao;
 
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import com.homestay.entity.ChiTietDichVu;
@@ -116,5 +117,41 @@ public class ChiTietDichVuDAO implements CrudDAO<ChiTietDichVu, Integer> {
             e.printStackTrace();
         }
         return list;
+    }
+
+    // ===================== BỔ SUNG CHO NGHIỆP VỤ TIẾP NHẬN DỊCH VỤ (Sương) =====================
+    // Các hàm dưới đây CHO PHÉP ném SQLException để Servlet đọc mã lỗi SQL Server và báo lỗi tiếng Việt.
+
+    /** Thêm yêu cầu dịch vụ cho đơn đang ở qua sp_ThemYeuCauDichVu (lỗi 50008 nếu đơn chưa nhận phòng) */
+    public int addService(Integer idDatPhong, Integer idDichVu, Integer soLuong) throws SQLException {
+        return JdbcUtil.executeUpdate("{CALL sp_ThemYeuCauDichVu(?, ?, ?)}", idDatPhong, idDichVu, soLuong);
+    }
+
+    /** Đổi số lượng qua sp_CapNhatChiPhiDichVu (thành tiền là cột tự tính trong SQL) */
+    public int updateSoLuong(Integer idChiTietDV, Integer soLuong) throws SQLException {
+        return JdbcUtil.executeUpdate("{CALL sp_CapNhatChiPhiDichVu(?, ?)}", idChiTietDV, soLuong);
+    }
+
+    /** Đổi trạng thái (Chờ xử lý / Đã xử lý / Đã hủy) qua sp_CapNhatTrangThaiDichVu */
+    public int updateTrangThai(Integer idChiTietDV, String trangThai) throws SQLException {
+        return JdbcUtil.executeUpdate("{CALL sp_CapNhatTrangThaiDichVu(?, ?)}", idChiTietDV, trangThai);
+    }
+
+    /**
+     * Tự cập nhật tiền hóa đơn của đơn đặt phòng (nếu đơn đã có hóa đơn và hóa đơn chưa bị hủy):
+     * tongTien = fn_TinhTongTien (tiền phòng + dịch vụ, bỏ dịch vụ đã hủy).
+     * Hóa đơn đang "Đã thanh toán" mà tổng mới lớn hơn số đã thu thì chuyển về "Thanh toán một phần".
+     *
+     * @return số hóa đơn đã cập nhật (0 = đơn này chưa có hóa đơn)
+     */
+    public int refreshInvoice(Integer idDatPhong) throws SQLException {
+        String sql = "UPDATE HoaDon SET "
+                + "tongTien = dbo.fn_TinhTongTien(idDatPhong), "
+                + "trangThai = CASE WHEN trangThai = N'Đã thanh toán' "
+                + "  AND ISNULL((SELECT SUM(t.soTien) FROM ThanhToan t WHERE t.idHoaDon = HoaDon.idHoaDon), 0) "
+                + "      < dbo.fn_TinhTongTien(idDatPhong) "
+                + "  THEN N'Thanh toán một phần' ELSE trangThai END "
+                + "WHERE idDatPhong = ? AND trangThai <> N'Đã hủy'";
+        return JdbcUtil.executeUpdate(sql, idDatPhong);
     }
 }
