@@ -169,4 +169,4 @@ public class PhongManagerDAO {
     public int changeStatus(Integer idPhong, String trangThai) throws SQLException {
         return JdbcUtil.executeUpdate("{CALL sp_CapNhatTrangThaiPhong(?, ?)}", idPhong, trangThai);
     }
-}
+}// update phong
