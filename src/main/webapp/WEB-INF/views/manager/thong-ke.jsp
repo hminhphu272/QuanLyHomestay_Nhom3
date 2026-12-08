@@ -14,9 +14,9 @@
     </div>
 
     <c:if test="${not empty error}">
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle me-1"></i> <c:out value="${error}"/>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" aria-live="polite">
+            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> <c:out value="${error}"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     </c:if>
 
@@ -24,15 +24,15 @@
     <div class="pcx-filter-box p-3 mb-4">
         <form method="get" action="${pageContext.request.contextPath}/manager/thong-ke" class="row g-3 align-items-end">
             <div class="col-sm-4 col-md-3">
-                <label class="form-label small fw-semibold mb-1">Từ ngày</label>
-                <input type="date" name="tuNgay" value="${tuNgay}" class="form-control" required />
+                <label for="tkTuNgay" class="form-label small fw-semibold mb-1">Từ ngày</label>
+                <input id="tkTuNgay" type="date" name="tuNgay" value="${tuNgay}" class="form-control" required />
             </div>
             <div class="col-sm-4 col-md-3">
-                <label class="form-label small fw-semibold mb-1">Đến ngày</label>
-                <input type="date" name="denNgay" value="${denNgay}" class="form-control" required />
+                <label for="tkDenNgay" class="form-label small fw-semibold mb-1">Đến ngày</label>
+                <input id="tkDenNgay" type="date" name="denNgay" value="${denNgay}" class="form-control" required />
             </div>
             <div class="col-sm-4 col-md-3">
-                <button type="submit" class="btn btn-pcx-primary"><i class="bi bi-bar-chart-line me-1"></i>Xem thống kê</button>
+                <button type="submit" class="btn btn-pcx-primary"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Xem thống kê</button>
             </div>
         </form>
     </div>
@@ -62,7 +62,7 @@
         <div class="col-sm-6 col-lg-3">
             <div class="pcx-stat-card p-3">
                 <div class="text-muted small">Hóa đơn chờ / trả một phần</div>
-                <div class="h4 fw-bold luna-tabular mt-1 mb-0 text-warning">${tongHoaDonChuaTT}</div>
+                <div class="h4 fw-bold luna-tabular mt-1 mb-0" style="color: var(--pcx-amber);">${tongHoaDonChuaTT}</div>
             </div>
         </div>
     </div>
@@ -75,7 +75,7 @@
                 <c:choose>
                     <c:when test="${not empty revenueList}">
                         <div style="position: relative; height: 320px;">
-                            <canvas id="revenueChart"></canvas>
+                            <canvas id="revenueChart" role="img" aria-label="Biểu đồ doanh thu theo ngày"></canvas>
                         </div>
                         <div class="table-responsive mt-4">
                             <table class="table table-sm pcx-table small mb-0">
@@ -116,7 +116,7 @@
                                 <th>#</th>
                                 <th>Phòng</th>
                                 <th class="text-center">Lượt đặt</th>
-                                <th class="text-end">Doanh thu HĐ</th>
+                                <th class="text-end">Tiền phòng</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -128,7 +128,7 @@
                                         <small class="text-muted"><c:out value="${room[2]}"/></small>
                                     </td>
                                     <td class="text-center">
-                                        <span class="pcx-badge-info luna-tabular">${room[4]} lượt</span>
+                                        <span class="pcx-badge pcx-badge-info luna-tabular">${room[4]} lượt</span>
                                     </td>
                                     <td class="text-end luna-tabular fw-semibold">
                                         <fmt:formatNumber value="${room[5]}" pattern="#,##0"/> đ
@@ -157,9 +157,10 @@
     ];
     const revenues = [
         <c:forEach var="r" items="${revenueList}" varStatus="st">
-            ${r[2]}${!st.last ? ',' : ''}
+            <fmt:formatNumber value="${r[2]}" pattern="0" groupingUsed="false"/>${!st.last ? ',' : ''}
         </c:forEach>
     ];
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     new Chart(document.getElementById('revenueChart'), {
         type: 'bar',
@@ -177,6 +178,7 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            animation: reduceMotion ? false : undefined,
             plugins: { legend: { display: false } },
             scales: {
                 y: {

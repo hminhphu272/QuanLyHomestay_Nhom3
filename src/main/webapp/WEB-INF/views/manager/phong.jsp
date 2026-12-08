@@ -57,7 +57,7 @@
                         <div class="mb-3">
                             <label for="soPhong" class="form-label small fw-medium text-muted">Số phòng <span class="text-danger">*</span></label>
                             <input id="soPhong" name="soPhong" value="<c:out value='${form.soPhong}'/>"
-                                   class="form-control luna-tabular" maxlength="20" autocomplete="off"
+                                   class="form-control luna-tabular" maxlength="20" autocomplete="off" spellcheck="false"
                                    pattern="[A-Za-z0-9\-]+" title="Chỉ gồm chữ cái, chữ số và dấu gạch ngang"
                                    placeholder="VD: P101…" required>
                         </div>
@@ -91,7 +91,8 @@
                                 <img id="previewImg" src="${ctx}/images/<c:out value='${formImg}'/>"
                                      onerror="this.onerror=null;this.src='${ctx}/images/no-image.svg?v=5'"
                                      alt="Ảnh phòng hiện tại" class="rounded-3 border"
-                                     style="width: 100%; max-height: 180px; object-fit: cover;">
+                                     width="320" height="180"
+                                     style="width: 100%; height: 180px; object-fit: cover;">
                             </div>
                             <input id="hinhAnhFile" name="hinhAnhFile" type="file" class="form-control"
                                    accept="image/png,image/jpeg,image/gif,image/webp">
@@ -105,20 +106,29 @@
                         </c:if>
 
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="submit" formaction="${base}/create" class="btn btn-pcx" ${isEdit ? 'disabled' : ''}>
-                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm phòng
-                            </button>
-                            <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary" ${isEdit ? '' : 'disabled'}>
-                                <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu thay đổi
-                            </button>
-                            <button type="submit" formaction="${base}/delete" class="btn btn-outline-danger rounded-3"
-                                    style="min-width: 44px; min-height: 44px;"
-                                    aria-label="Xóa phòng" title="${formBooked ? 'Phòng đã từng được đặt, không thể xóa' : 'Xóa phòng'}"
-                                    formnovalidate ${isEdit && !formBooked ? '' : 'disabled'}
-                                    onclick="return confirm('Bạn chắc chắn muốn xóa phòng này?')">
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                            </button>
-                            <a href="${base}" class="btn btn-pcx-outline ms-auto">Nhập mới</a>
+                            <c:choose>
+                                <c:when test="${isEdit}">
+                                    <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary">
+                                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu thay đổi
+                                    </button>
+                                    <c:if test="${!formBooked}">
+                                        <button type="submit" formaction="${base}/delete" class="btn btn-outline-danger rounded-3"
+                                                style="min-width: 44px; min-height: 44px;"
+                                                aria-label="Xóa phòng" title="Xóa phòng"
+                                                formnovalidate
+                                                onclick="return confirm('Bạn chắc chắn muốn xóa phòng này?')">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </c:if>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto">Hủy / Thêm mới</a>
+                                </c:when>
+                                <c:otherwise>
+                                    <button type="submit" formaction="${base}/create" class="btn btn-pcx-primary">
+                                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm phòng
+                                    </button>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto">Nhập mới</a>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </form>
                 </div>
@@ -129,12 +139,12 @@
         <div class="col-lg-8">
             <div class="pcx-filter-box mb-3">
                 <form method="get" action="${base}" class="row g-2 align-items-end">
-                    <div class="col-sm-4">
+                    <div class="col-sm-6 col-md-4">
                         <label for="fKeyword" class="form-label small fw-medium text-muted mb-1">Số phòng</label>
                         <input id="fKeyword" name="keyword" value="<c:out value='${keyword}'/>"
-                               class="form-control" autocomplete="off" placeholder="VD: P1…">
+                               class="form-control" autocomplete="off" spellcheck="false" placeholder="VD: P1…">
                     </div>
-                    <div class="col-sm-3">
+                    <div class="col-sm-6 col-md-3">
                         <label for="fLoai" class="form-label small fw-medium text-muted mb-1">Loại phòng</label>
                         <select id="fLoai" name="loai" class="form-select">
                             <option value="">Tất cả</option>
@@ -145,7 +155,7 @@
                             </c:forEach>
                         </select>
                     </div>
-                    <div class="col-sm-3">
+                    <div class="col-sm-6 col-md-3">
                         <label for="fTt" class="form-label small fw-medium text-muted mb-1">Trạng thái</label>
                         <select id="fTt" name="tt" class="form-select">
                             <option value="">Tất cả</option>
@@ -154,11 +164,11 @@
                             <option value="Bảo trì" ${selectedTt == 'Bảo trì' ? 'selected' : ''}>Bảo trì</option>
                         </select>
                     </div>
-                    <div class="col-sm-2 d-flex gap-1">
-                        <button type="submit" class="btn btn-pcx flex-grow-1" aria-label="Lọc phòng" title="Lọc">
+                    <div class="col-sm-6 col-md-2 d-flex gap-1">
+                        <button type="submit" class="btn btn-pcx px-2 flex-grow-1 text-nowrap" aria-label="Lọc phòng" title="Lọc">
                             <i class="bi bi-search" aria-hidden="true"></i>
                         </button>
-                        <a href="${base}" class="btn btn-pcx-outline" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
+                        <a href="${base}" class="btn btn-pcx-outline px-2 text-nowrap" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
                             <i class="bi bi-x-lg" aria-hidden="true"></i>
                         </a>
                     </div>
@@ -197,6 +207,7 @@
                                     <img src="${ctx}/images/<c:out value='${img}'/>"
                                          onerror="this.onerror=null;this.src='${ctx}/images/no-image.svg?v=5'"
                                          alt="Phòng <c:out value='${p.soPhong}'/>" class="rounded-2 border"
+                                         width="64" height="48"
                                          style="width: 64px; height: 48px; object-fit: cover;">
                                 </td>
                                 <td>
@@ -233,7 +244,7 @@
                                                 <option value="Bảo trì" ${p.trangThai == 'Bảo trì' ? 'selected' : ''}>Bảo trì</option>
                                             </select>
                                         </form>
-                                        <a href="${editUrl}" class="btn btn-sm btn-pcx-outline">Chỉnh sửa</a>
+                                        <a href="${editUrl}" class="btn btn-sm btn-pcx-outline text-nowrap">Chỉnh sửa</a>
                                     </div>
                                 </td>
                             </tr>
@@ -257,7 +268,7 @@
                                 <c:param name="page" value="${currentPage - 1}" />
                             </c:url>
                             <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
-                                <a class="page-link" href="${prevUrl}" aria-label="Trang trước">&laquo;</a>
+                                <a class="page-link" href="${prevUrl}" aria-label="Trang trước"${currentPage <= 1 ? ' tabindex="-1" aria-disabled="true"' : ''}>&laquo;</a>
                             </li>
                             <c:forEach var="i" begin="1" end="${totalPages}">
                                 <c:url var="pageUrl" value="/manager/phong">
@@ -277,7 +288,7 @@
                                 <c:param name="page" value="${currentPage + 1}" />
                             </c:url>
                             <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
-                                <a class="page-link" href="${nextUrl}" aria-label="Trang sau">&raquo;</a>
+                                <a class="page-link" href="${nextUrl}" aria-label="Trang sau"${currentPage >= totalPages ? ' tabindex="-1" aria-disabled="true"' : ''}>&raquo;</a>
                             </li>
                         </ul>
                     </nav>

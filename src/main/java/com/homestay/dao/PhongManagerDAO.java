@@ -98,7 +98,7 @@ public class PhongManagerDAO {
         return false;
     }
 
-    /** Phòng đã từng được đặt (bất kể trạng thái đơn)? -> nếu có thì CẤM xóa */
+    /** Phòng đã từng được đặt (bất kể trạng thái đơn)? -> nếu có (hoặc lỗi DB) thì CẤM xóa */
     public boolean hasBooking(Integer idPhong) {
         String sql = "SELECT COUNT(*) FROM DatPhong WHERE idPhong = ?";
         try (ResultSet rs = JdbcUtil.executeQuery(sql, idPhong)) {
@@ -106,10 +106,10 @@ public class PhongManagerDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return false;
+        return true;
     }
 
-    /** Phòng đang có khách ở (đơn 'Đã nhận phòng')? -> nếu có thì không cho đổi sang Trống / Bảo trì */
+    /** Phòng đang có khách ở (đơn 'Đã nhận phòng')? -> nếu có (hoặc lỗi DB) thì không cho đổi sang Trống / Bảo trì */
     public boolean hasCheckedInBooking(Integer idPhong) {
         String sql = "SELECT COUNT(*) FROM DatPhong WHERE idPhong = ? AND trangThai = ?";
         try (ResultSet rs = JdbcUtil.executeQuery(sql, idPhong, "Đã nhận phòng")) {
@@ -117,7 +117,7 @@ public class PhongManagerDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return false;
+        return true;
     }
 
     /** Tập id các phòng đã từng được đặt (để JSP hiện nhãn / khóa nút xóa) */
@@ -133,7 +133,7 @@ public class PhongManagerDAO {
         return ids;
     }
 
-    /** Đếm số phòng đang dùng 1 file ảnh (tránh xóa nhầm file ảnh còn phòng khác dùng) */
+    /** Đếm số phòng đang dùng 1 file ảnh (trả về -1 nếu lỗi DB để không xóa nhầm ảnh) */
     public int countUsingImage(String hinhAnh) {
         String sql = "SELECT COUNT(*) FROM Phong WHERE hinhAnh = ?";
         try (ResultSet rs = JdbcUtil.executeQuery(sql, hinhAnh)) {
@@ -143,7 +143,7 @@ public class PhongManagerDAO {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return 0;
+        return -1;
     }
 
     // ===================== GHI DỮ LIỆU =====================

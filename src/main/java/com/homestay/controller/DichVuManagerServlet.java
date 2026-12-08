@@ -72,8 +72,17 @@ public class DichVuManagerServlet extends HttpServlet {
                         "Thêm dịch vụ thất bại!", form);
             }
             case "/update" -> {
-                String error = (form.getIdDichVu() == null) ? "Vui lòng chọn dịch vụ cần cập nhật!"
-                        : (dao.findById(form.getIdDichVu()) == null ? "Dịch vụ không còn tồn tại!" : validate(form));
+                if (form.getIdDichVu() == null) {
+                    req.setAttribute("error", "Vui lòng chọn dịch vụ cần cập nhật!");
+                    show(req, resp, form);
+                    return;
+                }
+                if (dao.findById(form.getIdDichVu()) == null) {
+                    req.setAttribute("error", "Dịch vụ không còn tồn tại!");
+                    show(req, resp, new DichVu());
+                    return;
+                }
+                String error = validate(form);
                 if (error != null) {
                     req.setAttribute("error", error);
                     show(req, resp, form);

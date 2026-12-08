@@ -140,17 +140,25 @@ public class ChiTietDichVuDAO implements CrudDAO<ChiTietDichVu, Integer> {
     /**
      * Tự cập nhật tiền hóa đơn của đơn đặt phòng (nếu đơn đã có hóa đơn và hóa đơn chưa bị hủy):
      * tongTien = fn_TinhTongTien (tiền phòng + dịch vụ, bỏ dịch vụ đã hủy).
-     * Hóa đơn đang "Đã thanh toán" mà tổng mới lớn hơn số đã thu thì chuyển về "Thanh toán một phần".
+     * - Hóa đơn đang "Đã thanh toán" mà tổng mới lớn hơn số đã thu -> chuyển về "Thanh toán một phần".
+     * - Hóa đơn đang "Thanh toán một phần" mà tổng mới nhỏ hơn hoặc bằng số đã thu (và đã thu > 0) -> chuyển thành "Đã thanh toán".
      *
      * @return số hóa đơn đã cập nhật (0 = đơn này chưa có hóa đơn)
      */
     public int refreshInvoice(Integer idDatPhong) throws SQLException {
         String sql = "UPDATE HoaDon SET "
                 + "tongTien = dbo.fn_TinhTongTien(idDatPhong), "
-                + "trangThai = CASE WHEN trangThai = N'Đã thanh toán' "
-                + "  AND ISNULL((SELECT SUM(t.soTien) FROM ThanhToan t WHERE t.idHoaDon = HoaDon.idHoaDon), 0) "
-                + "      < dbo.fn_TinhTongTien(idDatPhong) "
-                + "  THEN N'Thanh toán một phần' ELSE trangThai END "
+                + "trangThai = CASE "
+                + "  WHEN trangThai = N'Đã thanh toán' "
+                + "   AND ISNULL((SELECT SUM(t.soTien) FROM ThanhToan t WHERE t.idHoaDon = HoaDon.idHoaDon), 0) "
+                + "       < dbo.fn_TinhTongTien(idDatPhong) "
+                + "  THEN N'Thanh toán một phần' "
+                + "  WHEN trangThai = N'Thanh toán một phần' "
+                + "   AND ISNULL((SELECT SUM(t.soTien) FROM ThanhToan t WHERE t.idHoaDon = HoaDon.idHoaDon), 0) > 0 "
+                + "   AND ISNULL((SELECT SUM(t.soTien) FROM ThanhToan t WHERE t.idHoaDon = HoaDon.idHoaDon), 0) "
+                + "       >= dbo.fn_TinhTongTien(idDatPhong) "
+                + "  THEN N'Đã thanh toán' "
+                + "  ELSE trangThai END "
                 + "WHERE idDatPhong = ? AND trangThai <> N'Đã hủy'";
         return JdbcUtil.executeUpdate(sql, idDatPhong);
     }

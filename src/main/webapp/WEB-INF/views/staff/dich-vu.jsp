@@ -91,7 +91,7 @@
                                     <select id="idDichVu" name="idDichVu" class="form-select" required>
                                         <option value="">-- Chọn dịch vụ --</option>
                                         <c:forEach var="dv" items="${dichVuList}">
-                                            <option value="${dv.idDichVu}" ${param.idDichVu == dv.idDichVu ? 'selected' : ''}>
+                                            <option value="${dv.idDichVu}" ${addDichVu == dv.idDichVu ? 'selected' : ''}>
                                                 <c:out value="${dv.tenDichVu}"/> &bull; <fmt:formatNumber value="${dv.donGia}" pattern="#,###" />₫
                                             </option>
                                         </c:forEach>
@@ -100,12 +100,12 @@
                                 <div class="col-6 col-md-3">
                                     <label for="soLuongAdd" class="form-label small fw-medium text-muted">Số lượng <span class="text-danger">*</span></label>
                                     <input id="soLuongAdd" name="soLuong" type="number" min="1" max="999" inputmode="numeric"
-                                           value="${empty param.soLuong ? 1 : param.soLuong}"
+                                           autocomplete="off" value="<c:out value='${empty addSoLuong ? 1 : addSoLuong}'/>"
                                            class="form-control luna-tabular" required>
                                 </div>
                                 <div class="col-6 col-md-3">
                                     <button type="submit" class="btn btn-pcx w-100">
-                                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm
+                                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm dịch vụ
                                     </button>
                                 </div>
                             </form>
@@ -140,7 +140,7 @@
                                         <td class="text-end luna-tabular"><fmt:formatNumber value="${ct.donGia}" pattern="#,###" />₫</td>
                                         <td>
                                             <input name="soLuong" form="fct${ct.idChiTietDV}" type="number" min="1" max="999"
-                                                   inputmode="numeric" value="${ct.soLuong}"
+                                                   inputmode="numeric" autocomplete="off" required value="${ct.soLuong}"
                                                    class="form-control form-control-sm luna-tabular"
                                                    aria-label="Số lượng dịch vụ #${ct.idChiTietDV}" ${locked ? 'disabled' : ''}>
                                         </td>
@@ -156,11 +156,14 @@
                                             </select>
                                         </td>
                                         <td class="text-end">
-                                            <form id="fct${ct.idChiTietDV}" method="post" action="${base}" class="m-0">
+                                            <form id="fct${ct.idChiTietDV}" method="post" action="${base}" class="m-0"
+                                                  onsubmit="if (this.trangThai.value === 'Đã hủy') return confirm('Xác nhận hủy dịch vụ này?');">
                                                 <input type="hidden" name="action" value="update">
                                                 <input type="hidden" name="idDatPhong" value="${selected.idDatPhong}">
                                                 <input type="hidden" name="idChiTietDV" value="${ct.idChiTietDV}">
-                                                <button type="submit" class="btn btn-sm btn-pcx-primary" ${locked ? 'disabled' : ''}
+                                                <button type="submit" class="btn btn-sm btn-pcx-primary"
+                                                        style="min-width: 38px; min-height: 38px;"
+                                                        ${locked ? 'disabled' : ''}
                                                         aria-label="Lưu dịch vụ #${ct.idChiTietDV}" title="Lưu thay đổi">
                                                     <i class="bi bi-check2" aria-hidden="true"></i>
                                                 </button>

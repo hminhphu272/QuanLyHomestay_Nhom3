@@ -142,9 +142,18 @@ public class HoaDonStaffServlet extends HttpServlet {
         switch (action) {
             case "create" -> {
                 Integer idDatPhong = ParamUtil.getInteger(req, "idDatPhong");
-                if (idDatPhong == null) {
-                    setFlash(req, "flashError", "Vui lòng chọn đơn đặt phòng để lập hóa đơn!");
+                DatPhong dp = (idDatPhong != null) ? datPhongDAO.findById(idDatPhong) : null;
+                if (dp == null || "Đã hủy".equalsIgnoreCase(dp.getTrangThai())) {
+                    setFlash(req, "flashError", "Đơn đặt phòng không hợp lệ hoặc đã bị hủy!");
                     resp.sendRedirect(baseRedirect);
+                    return;
+                }
+                HoaDon existing = hoaDonDAO.findByDatPhongId(idDatPhong);
+                if (existing != null && ("Đã hủy".equalsIgnoreCase(existing.getTrangThai())
+                        || "Đã thanh toán".equalsIgnoreCase(existing.getTrangThai()))) {
+                    setFlash(req, "flashError", "Hóa đơn #" + existing.getIdHoaDon() + " ở trạng thái \""
+                            + existing.getTrangThai() + "\", không thể lập hoặc tính lại!");
+                    resp.sendRedirect(baseRedirect + "?detailId=" + existing.getIdHoaDon());
                     return;
                 }
                 HoaDon hd = hoaDonDAO.createOrUpdateInvoiceByDatPhong(idDatPhong);
@@ -187,13 +196,18 @@ public class HoaDonStaffServlet extends HttpServlet {
                 }
 
                 TaiKhoan currentUser = AuthUtil.getUser(req);
-                NhanVien nv = findNhanVienByTaiKhoan(currentUser.getIdTaiKhoan());
+                NhanVien nv = nhanVienDAO.findByTaiKhoan(currentUser != null ? currentUser.getIdTaiKhoan() : null);
+                if (nv == null) {
+                    setFlash(req, "flashError", "Tài khoản chưa gắn hồ sơ nhân viên, không thể thu tiền tại quầy!");
+                    resp.sendRedirect(baseRedirect + "?detailId=" + idHoaDon);
+                    return;
+                }
 
                 ThanhToan tt = ThanhToan.builder()
                         .idHoaDon(idHoaDon)
                         .soTien(soTien)
                         .phuongThuc(phuongThuc)
-                        .idNhanVien(nv != null ? nv.getIdNhanVien() : null)
+                        .idNhanVien(nv.getIdNhanVien())
                         .build();
 
                 if (thanhToanDAO.create(tt) > 0) {
@@ -225,13 +239,6 @@ public class HoaDonStaffServlet extends HttpServlet {
             }
             default -> resp.sendRedirect(baseRedirect);
         }
-    }
-
-    private NhanVien findNhanVienByTaiKhoan(Integer idTaiKhoan) {
-        if (idTaiKhoan == null) return null;
-        return nhanVienDAO.findAll().stream()
-                .filter(nv -> idTaiKhoan.equals(nv.getIdTaiKhoan()))
-                .findFirst().orElse(null);
     }
 
     private void setFlash(HttpServletRequest req, String key, String msg) {

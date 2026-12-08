@@ -54,7 +54,7 @@ public class ThanhToanClientServlet extends HttpServlet {
         moveFlash(req);
 
         TaiKhoan currentUser = AuthUtil.getUser(req);
-        KhachHang kh = findKhachHangByTaiKhoan(currentUser.getIdTaiKhoan());
+        KhachHang kh = khachHangDAO.findByTaiKhoan(currentUser != null ? currentUser.getIdTaiKhoan() : null);
         if (kh == null) {
             req.setAttribute("error", "Tài khoản hiện tại không gắn với hồ sơ khách hàng.");
             req.getRequestDispatcher(VIEW).forward(req, resp);
@@ -95,29 +95,39 @@ public class ThanhToanClientServlet extends HttpServlet {
                     .findFirst().orElse(null);
 
             if (selectedDP != null) {
-                // Tự động lập/cập nhật hóa đơn khi khách mở chi tiết thanh toán
                 HoaDon selectedHD = mapHoaDonByDatPhong.get(selectedDP.getIdDatPhong());
-                if (selectedHD == null) {
-                    selectedHD = hoaDonDAO.createOrUpdateInvoiceByDatPhong(selectedDP.getIdDatPhong());
-                    if (selectedHD != null) {
-                        mapHoaDonByDatPhong.put(selectedDP.getIdDatPhong(), selectedHD);
-                        mapDaThanhToan.put(selectedHD.getIdHoaDon(), 0.0);
-                    }
-                }
+                List<ChiTietDichVu> listDV = chiTietDichVuDAO.findByDatPhongId(selectedDP.getIdDatPhong());
+                double tienPhong = hoaDonDAO.getRoomCharge(selectedDP.getIdDatPhong());
+
                 if (selectedHD != null) {
-                    List<ChiTietDichVu> listDV = chiTietDichVuDAO.findByDatPhongId(selectedDP.getIdDatPhong());
                     List<ThanhToan> listTT = thanhToanDAO.findByHoaDonId(selectedHD.getIdHoaDon());
-                    double tienPhong = hoaDonDAO.getRoomCharge(selectedDP.getIdDatPhong());
                     double daTT = mapDaThanhToan.getOrDefault(selectedHD.getIdHoaDon(), 0.0);
                     double conLai = Math.max(0, selectedHD.getTongTien() - daTT);
 
                     req.setAttribute("selectedDP", selectedDP);
                     req.setAttribute("selectedHD", selectedHD);
+                    req.setAttribute("previewTongTien", selectedHD.getTongTien());
                     req.setAttribute("tienPhong", tienPhong);
                     req.setAttribute("daThanhToan", daTT);
                     req.setAttribute("conLai", conLai);
                     req.setAttribute("listDichVu", listDV);
                     req.setAttribute("listThanhToan", listTT);
+                } else {
+                    // Không tạo/ghi DB trong GET: chỉ tính tạm tổng tiền để hiển thị
+                    double tienDichVu = 0;
+                    for (ChiTietDichVu ct : listDV) {
+                        if (!"Đã hủy".equalsIgnoreCase(ct.getTrangThai())) {
+                            tienDichVu += ct.getThanhTien();
+                        }
+                    }
+                    double previewTongTien = tienPhong + tienDichVu;
+                    req.setAttribute("selectedDP", selectedDP);
+                    req.setAttribute("previewTongTien", previewTongTien);
+                    req.setAttribute("tienPhong", tienPhong);
+                    req.setAttribute("daThanhToan", 0.0);
+                    req.setAttribute("conLai", previewTongTien);
+                    req.setAttribute("listDichVu", listDV);
+                    req.setAttribute("listThanhToan", List.of());
                 }
             } else {
                 req.setAttribute("error", "Không tìm thấy đơn đặt phòng thuộc tài khoản của bạn!");
@@ -137,7 +147,7 @@ public class ThanhToanClientServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         TaiKhoan currentUser = AuthUtil.getUser(req);
-        KhachHang kh = findKhachHangByTaiKhoan(currentUser.getIdTaiKhoan());
+        KhachHang kh = khachHangDAO.findByTaiKhoan(currentUser != null ? currentUser.getIdTaiKhoan() : null);
         Integer idDatPhong = ParamUtil.getInteger(req, "idDatPhong");
         double soTien = ParamUtil.getDouble(req, "soTien", -1);
         String phuongThuc = ParamUtil.getString(req, "phuongThuc", "");
@@ -174,8 +184,8 @@ public class ThanhToanClientServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/account/thanh-toan?idDatPhong=" + idDatPhong);
             return;
         }
-        if (!"Chuyển khoản".equals(phuongThuc) && !"Ví điện tử".equals(phuongThuc) && !"Thẻ ngân hàng".equals(phuongThuc)) {
-            setFlash(req, "flashError", "Vui lòng chọn phương thức thanh toán trực tuyến hợp lệ!");
+        if (!"Chuyển khoản".equals(phuongThuc)) {
+            setFlash(req, "flashError", "Phương thức thanh toán trực tuyến chỉ hỗ trợ Chuyển khoản!");
             resp.sendRedirect(req.getContextPath() + "/account/thanh-toan?idDatPhong=" + idDatPhong);
             return;
         }
@@ -194,13 +204,6 @@ public class ThanhToanClientServlet extends HttpServlet {
             setFlash(req, "flashError", "Thanh toán thất bại, vui lòng thử lại!");
         }
         resp.sendRedirect(req.getContextPath() + "/account/thanh-toan?idDatPhong=" + idDatPhong);
-    }
-
-    private KhachHang findKhachHangByTaiKhoan(Integer idTaiKhoan) {
-        if (idTaiKhoan == null) return null;
-        return khachHangDAO.findAll().stream()
-                .filter(k -> idTaiKhoan.equals(k.getIdTaiKhoan()))
-                .findFirst().orElse(null);
     }
 
     private void setFlash(HttpServletRequest req, String key, String msg) {

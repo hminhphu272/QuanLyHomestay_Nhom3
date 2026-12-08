@@ -12,20 +12,20 @@
             <p class="text-muted mb-0">Theo dõi hóa đơn lưu trú, thanh toán trực tuyến và xem biên lai giao dịch</p>
         </div>
         <c:if test="${not empty khachHang}">
-            <span class="pcx-badge-neutral"><i class="bi bi-person me-1"></i><c:out value="${khachHang.hoTen}"/></span>
+            <span class="pcx-badge pcx-badge-neutral"><i class="bi bi-person me-1" aria-hidden="true"></i><c:out value="${khachHang.hoTen}"/></span>
         </c:if>
     </div>
 
     <c:if test="${not empty message}">
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle me-1"></i> <c:out value="${message}"/>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-success alert-dismissible fade show" role="status" aria-live="polite">
+            <i class="bi bi-check-circle me-1" aria-hidden="true"></i> <c:out value="${message}"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     </c:if>
     <c:if test="${not empty error}">
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle me-1"></i> <c:out value="${error}"/>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" aria-live="polite">
+            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> <c:out value="${error}"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     </c:if>
 
@@ -52,7 +52,7 @@
                             <c:forEach var="dp" items="${myBookings}">
                                 <c:set var="p" value="${mapPhong[dp.idPhong]}" />
                                 <c:set var="hd" value="${mapHoaDon[dp.idDatPhong]}" />
-                                <tr class="${selectedDP != null && selectedDP.idDatPhong == dp.idDatPhong ? 'table-active' : ''}">
+                                <tr class="${selectedDP != null && selectedDP.idDatPhong == dp.idDatPhong ? 'table-primary' : ''}">
                                     <td class="luna-tabular fw-semibold text-nowrap">#${dp.idDatPhong}</td>
                                     <td>
                                         <div class="fw-semibold text-nowrap"><c:out value="${p.soPhong}"/></div>
@@ -73,26 +73,26 @@
                                     <td class="text-nowrap">
                                         <c:choose>
                                             <c:when test="${hd == null}">
-                                                <span class="pcx-badge-neutral d-inline-block">Chưa lập HĐ</span>
+                                                <span class="pcx-badge pcx-badge-neutral d-inline-block">Chưa lập HĐ</span>
                                             </c:when>
                                             <c:when test="${hd.trangThai == 'Đã thanh toán'}">
-                                                <span class="pcx-badge-success d-inline-block"><c:out value="${hd.trangThai}"/></span>
+                                                <span class="pcx-badge pcx-badge-success d-inline-block"><c:out value="${hd.trangThai}"/></span>
                                             </c:when>
                                             <c:when test="${hd.trangThai == 'Thanh toán một phần'}">
-                                                <span class="pcx-badge-warning d-inline-block"><c:out value="${hd.trangThai}"/></span>
+                                                <span class="pcx-badge pcx-badge-warning d-inline-block"><c:out value="${hd.trangThai}"/></span>
                                             </c:when>
                                             <c:when test="${hd.trangThai == 'Đã hủy'}">
-                                                <span class="pcx-badge-danger d-inline-block"><c:out value="${hd.trangThai}"/></span>
+                                                <span class="pcx-badge pcx-badge-danger d-inline-block"><c:out value="${hd.trangThai}"/></span>
                                             </c:when>
                                             <c:otherwise>
-                                                <span class="pcx-badge-info d-inline-block"><c:out value="${hd.trangThai}"/></span>
+                                                <span class="pcx-badge pcx-badge-info d-inline-block"><c:out value="${hd.trangThai}"/></span>
                                             </c:otherwise>
                                         </c:choose>
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <a href="${pageContext.request.contextPath}/account/thanh-toan?idDatPhong=${dp.idDatPhong}"
                                            class="btn btn-sm btn-pcx-outline text-nowrap">
-                                            <i class="bi bi-receipt me-1"></i>Chi tiết
+                                            <i class="bi bi-receipt me-1" aria-hidden="true"></i>Chi tiết
                                         </a>
                                     </td>
                                 </tr>
@@ -112,12 +112,19 @@
         <div class="col-lg-5">
             <div class="pcx-panel p-3 p-md-4">
                 <c:choose>
-                    <c:when test="${not empty selectedHD}">
+                    <c:when test="${not empty selectedDP}">
                         <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h2 class="h5 fw-semibold mb-0">Biên lai Hóa đơn #${selectedHD.idHoaDon}</h2>
-                            <button type="button" onclick="window.print()" class="btn btn-sm btn-pcx-outline text-nowrap">
-                                <i class="bi bi-printer me-1"></i>In biên lai
-                            </button>
+                            <h2 class="h5 fw-semibold mb-0">
+                                <c:choose>
+                                    <c:when test="${not empty selectedHD}">Biên lai Hóa đơn #${selectedHD.idHoaDon}</c:when>
+                                    <c:otherwise>Tạm tính Đơn #${selectedDP.idDatPhong}</c:otherwise>
+                                </c:choose>
+                            </h2>
+                            <c:if test="${not empty selectedHD}">
+                                <button type="button" onclick="window.print()" class="btn btn-sm btn-pcx-outline text-nowrap">
+                                    <i class="bi bi-printer me-1" aria-hidden="true"></i>In biên lai
+                                </button>
+                            </c:if>
                         </div>
 
                         <div class="small mb-3">
@@ -125,10 +132,12 @@
                                 <span class="text-muted">Phòng / Đơn đặt:</span>
                                 <span class="fw-semibold"><c:out value="${mapPhong[selectedDP.idPhong].soPhong}"/> (Đơn #${selectedDP.idDatPhong})</span>
                             </div>
-                            <div class="d-flex justify-content-between py-1 border-bottom">
-                                <span class="text-muted">Ngày lập hóa đơn:</span>
-                                <span class="luna-tabular"><fmt:formatDate value="${selectedHD.ngayLap}" pattern="dd/MM/yyyy HH:mm"/></span>
-                            </div>
+                            <c:if test="${not empty selectedHD}">
+                                <div class="d-flex justify-content-between py-1 border-bottom">
+                                    <span class="text-muted">Ngày lập hóa đơn:</span>
+                                    <span class="luna-tabular"><fmt:formatDate value="${selectedHD.ngayLap}" pattern="dd/MM/yyyy HH:mm"/></span>
+                                </div>
+                            </c:if>
                             <div class="d-flex justify-content-between py-1 border-bottom">
                                 <span class="text-muted">Tiền phòng:</span>
                                 <span class="luna-tabular fw-semibold"><fmt:formatNumber value="${tienPhong}" pattern="#,##0"/> đ</span>
@@ -154,7 +163,7 @@
                         <div class="p-3 rounded mb-3" style="background: rgba(184, 90, 50, 0.08);">
                             <div class="d-flex justify-content-between mb-1">
                                 <span>Tổng hóa đơn:</span>
-                                <strong class="luna-tabular text-nowrap"><fmt:formatNumber value="${selectedHD.tongTien}" pattern="#,##0"/> đ</strong>
+                                <strong class="luna-tabular text-nowrap"><fmt:formatNumber value="${previewTongTien}" pattern="#,##0"/> đ</strong>
                             </div>
                             <div class="d-flex justify-content-between mb-1 text-success">
                                 <span>Đã thanh toán:</span>
@@ -167,25 +176,23 @@
                         </div>
 
                         <!-- Form thanh toán online khi vẫn còn số tiền cần trả -->
-                        <c:if test="${conLai > 0 && selectedHD.trangThai != 'Đã hủy'}">
+                        <c:if test="${conLai > 0 && (empty selectedHD || selectedHD.trangThai != 'Đã hủy')}">
                             <form method="post" action="${pageContext.request.contextPath}/account/thanh-toan" class="mb-4">
                                 <input type="hidden" name="idDatPhong" value="${selectedDP.idDatPhong}" />
                                 <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Số tiền thanh toán (VNĐ)</label>
-                                    <input type="number" name="soTien" class="form-control luna-tabular"
+                                    <label for="ttSoTien" class="form-label small fw-semibold">Số tiền thanh toán (VNĐ)</label>
+                                    <input id="ttSoTien" type="number" name="soTien" class="form-control luna-tabular"
                                            value="<fmt:formatNumber value='${conLai}' pattern='0'/>"
-                                           min="1000" max="<fmt:formatNumber value='${conLai}' pattern='0'/>" step="1000" required />
+                                           min="1" max="<fmt:formatNumber value='${conLai}' pattern='0'/>" step="1" required />
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Phương thức thanh toán</label>
-                                    <select name="phuongThuc" class="form-select" required>
-                                        <option value="Chuyển khoản">Chuyển khoản ngân hàng (QR / Banking)</option>
-                                        <option value="Ví điện tử">Ví điện tử (MoMo / ZaloPay)</option>
-                                        <option value="Thẻ ngân hàng">Thẻ ATM / Visa / Mastercard</option>
+                                    <label for="ttPhuongThuc" class="form-label small fw-semibold">Phương thức thanh toán</label>
+                                    <select id="ttPhuongThuc" name="phuongThuc" class="form-select" required>
+                                        <option value="Chuyển khoản">Chuyển khoản trực tuyến (QR / Banking / Ví điện tử)</option>
                                     </select>
                                 </div>
                                 <button type="submit" class="btn btn-pcx-primary w-100">
-                                    <i class="bi bi-credit-card me-1"></i>Xác nhận thanh toán trực tuyến
+                                    <i class="bi bi-credit-card me-1" aria-hidden="true"></i>Xác nhận thanh toán trực tuyến
                                 </button>
                             </form>
                         </c:if>
@@ -222,7 +229,7 @@
                     </c:when>
                     <c:otherwise>
                         <div class="text-center text-muted py-5">
-                            <i class="bi bi-receipt-cutoff fs-1 d-block mb-2"></i>
+                            <i class="bi bi-receipt-cutoff fs-1 d-block mb-2" aria-hidden="true"></i>
                             Chọn nút <strong>Chi tiết</strong> ở một đơn đặt phòng bên trái để thanh toán hoặc xem biên lai.
                         </div>
                     </c:otherwise>

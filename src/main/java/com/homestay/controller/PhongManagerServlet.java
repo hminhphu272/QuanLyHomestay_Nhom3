@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -109,6 +110,7 @@ public class PhongManagerServlet extends HttpServlet {
 
     private void create(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         Phong form = readForm(req);
+        form.setIdPhong(null);
         String error = validate(form, false);
         if (error != null) {
             fail(req, resp, error, form);
@@ -126,7 +128,6 @@ public class PhongManagerServlet extends HttpServlet {
             fail(req, resp, "Ảnh vượt quá 5MB hoặc dữ liệu gửi lên không hợp lệ!", form);
             return;
         }
-        form.setIdPhong(null);
         form.setHinhAnh(newImage);
 
         try {
@@ -135,9 +136,11 @@ public class PhongManagerServlet extends HttpServlet {
                 return;
             }
             deleteImageIfUnused(req, newImage);
+            form.setHinhAnh(null);
             fail(req, resp, "Thêm phòng thất bại!", form);
         } catch (SQLException e) {
             deleteImageIfUnused(req, newImage);
+            form.setHinhAnh(null);
             fail(req, resp, sqlMessage(e, "Thêm phòng thất bại!"), form);
         }
     }
@@ -181,6 +184,7 @@ public class PhongManagerServlet extends HttpServlet {
         try {
             if (dao.updateInfo(form) <= 0) {
                 deleteImageIfUnused(req, newImage);
+                form.setHinhAnh(current.getHinhAnh());
                 fail(req, resp, "Cập nhật thất bại!", form);
                 return;
             }
@@ -189,6 +193,7 @@ public class PhongManagerServlet extends HttpServlet {
             }
         } catch (SQLException e) {
             deleteImageIfUnused(req, newImage);
+            form.setHinhAnh(current.getHinhAnh());
             fail(req, resp, sqlMessage(e, "Cập nhật thất bại!"), form);
             return;
         }
@@ -273,7 +278,7 @@ public class PhongManagerServlet extends HttpServlet {
     private Phong readForm(HttpServletRequest req) {
         return Phong.builder()
                 .idPhong(ParamUtil.getInteger(req, "idPhong"))
-                .soPhong(ParamUtil.getString(req, "soPhong", "").toUpperCase())
+                .soPhong(ParamUtil.getString(req, "soPhong", "").toUpperCase(Locale.ROOT))
                 .idLoaiPhong(ParamUtil.getInteger(req, "idLoaiPhong"))
                 .trangThai(ParamUtil.getString(req, "trangThai", TT_TRONG))
                 .build();
@@ -319,7 +324,7 @@ public class PhongManagerServlet extends HttpServlet {
 
     private boolean isMultipart(HttpServletRequest req) {
         String type = req.getContentType();
-        return type != null && type.toLowerCase().startsWith("multipart/");
+        return type != null && type.toLowerCase(Locale.ROOT).startsWith("multipart/");
     }
 
     /** Dịch mã lỗi SQL Server sang thông báo tiếng Việt dễ hiểu */

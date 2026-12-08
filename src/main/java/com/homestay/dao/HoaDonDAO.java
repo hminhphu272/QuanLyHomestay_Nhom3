@@ -1,7 +1,10 @@
 package com.homestay.dao;
 
+import java.sql.Connection;
 import java.sql.Date;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -148,9 +151,11 @@ public class HoaDonDAO implements CrudDAO<HoaDon, Integer> {
         List<Object> params = new ArrayList<>();
         appendFilter(sql, params, trangThai, keyword);
 
+        int safePage = Math.max(1, page);
+        int safePageSize = Math.max(1, pageSize);
         sql.append(" ORDER BY h.ngayLap DESC, h.idHoaDon DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY");
-        params.add((page - 1) * pageSize);
-        params.add(pageSize);
+        params.add((safePage - 1) * safePageSize);
+        params.add(safePageSize);
 
         try (ResultSet rs = JdbcUtil.executeQuery(sql.toString(), params.toArray())) {
             while (rs.next()) {
@@ -172,10 +177,14 @@ public class HoaDonDAO implements CrudDAO<HoaDon, Integer> {
         return list;
     }
 
-    /** Admin hủy hóa đơn (không cho hủy nếu đã thanh toán đủ hoặc đã hủy) */
+    /** Admin hủy hóa đơn qua sp_HuyHoaDon (không cho hủy nếu đã thanh toán đủ hoặc đã hủy) */
     public int cancelInvoice(Integer idHoaDon) {
-        // Có thể thay bằng "{CALL sp_HuyHoaDon(?)}" nếu DB trên nhánh main đã có sẵn SP này
-        String sql = "UPDATE HoaDon SET trangThai = N'Đã hủy' WHERE idHoaDon = ? AND trangThai NOT IN (N'Đã thanh toán', N'Đã hủy')";
+        HoaDon hd = (idHoaDon != null) ? findById(idHoaDon) : null;
+        if (hd == null || "Đã thanh toán".equalsIgnoreCase(hd.getTrangThai())
+                || "Đã hủy".equalsIgnoreCase(hd.getTrangThai())) {
+            return 0;
+        }
+        String sql = "{CALL sp_HuyHoaDon(?)}";
         try {
             return JdbcUtil.executeUpdate(sql, idHoaDon);
         } catch (Exception e) {
@@ -219,32 +228,45 @@ public class HoaDonDAO implements CrudDAO<HoaDon, Integer> {
     }
 
     /**
-     * Top 5 phòng đặt nhiều nhất (bỏ đơn Đã hủy):
-     * [0] idPhong, [1] soPhong, [2] tenLoai, [3] gia, [4] soLanDat, [5] tongDoanhThu
+     * Top 5 phòng đặt nhiều nhất qua sp_Top5PhongDatNhieuNhat (lấy toàn bộ thời gian):
+     * [0] idPhong, [1] soPhong, [2] tenLoai, [3] gia, [4] soLuotDat, [5] tongTienPhong
      */
     public List<Object[]> getTop5BookedRooms() {
+        return getTop5BookedRooms(null, null);
+    }
+
+    /**
+     * Top 5 phòng đặt nhiều nhất theo khoảng ngày qua sp_Top5PhongDatNhieuNhat (bỏ đơn Đã hủy):
+     * [0] idPhong, [1] soPhong, [2] tenLoai, [3] gia, [4] soLuotDat, [5] tongTienPhong
+     */
+    public List<Object[]> getTop5BookedRooms(java.util.Date tuNgay, java.util.Date denNgay) {
         List<Object[]> list = new ArrayList<>();
-        String sql = """
-                SELECT TOP 5 p.idPhong, p.soPhong, lp.tenLoai, lp.gia,
-                       COUNT(d.idDatPhong) AS soLanDat,
-                       ISNULL(SUM(CASE WHEN h.trangThai <> N'Đã hủy' THEN h.tongTien ELSE 0 END), 0) AS tongDoanhThu
-                FROM Phong p
-                JOIN LoaiPhong lp ON lp.idLoaiPhong = p.idLoaiPhong
-                LEFT JOIN DatPhong d ON d.idPhong = p.idPhong AND d.trangThai <> N'Đã hủy'
-                LEFT JOIN HoaDon h ON h.idDatPhong = d.idDatPhong
-                GROUP BY p.idPhong, p.soPhong, lp.tenLoai, lp.gia
-                ORDER BY soLanDat DESC, tongDoanhThu DESC, p.soPhong ASC
-                """;
-        try (ResultSet rs = JdbcUtil.executeQuery(sql)) {
-            while (rs.next()) {
-                list.add(new Object[] {
-                        rs.getInt("idPhong"),
-                        rs.getString("soPhong"),
-                        rs.getString("tenLoai"),
-                        rs.getDouble("gia"),
-                        rs.getInt("soLanDat"),
-                        rs.getDouble("tongDoanhThu")
-                });
+        Date sqlTuNgay = (tuNgay != null) ? new Date(tuNgay.getTime()) : null;
+        Date sqlDenNgay = (denNgay != null) ? new Date(denNgay.getTime()) : null;
+        String sql = "{CALL sp_Top5PhongDatNhieuNhat(?, ?)}";
+        try (Connection conn = JdbcUtil.getConnection();
+             PreparedStatement stmt = conn.prepareCall(sql)) {
+            if (sqlTuNgay != null) {
+                stmt.setDate(1, sqlTuNgay);
+            } else {
+                stmt.setNull(1, Types.DATE);
+            }
+            if (sqlDenNgay != null) {
+                stmt.setDate(2, sqlDenNgay);
+            } else {
+                stmt.setNull(2, Types.DATE);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Object[] {
+                            rs.getInt("idPhong"),
+                            rs.getString("soPhong"),
+                            rs.getString("tenLoai"),
+                            rs.getDouble("gia"),
+                            rs.getInt("soLuotDat"),
+                            rs.getDouble("tongTienPhong")
+                    });
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();

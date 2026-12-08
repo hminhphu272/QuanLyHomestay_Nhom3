@@ -86,14 +86,19 @@ public class DichVuStaffServlet extends HttpServlet {
     private void add(HttpServletRequest req, HttpServletResponse resp, Integer idDatPhong)
             throws ServletException, IOException {
         Integer idDichVu = ParamUtil.getInteger(req, "idDichVu");
+        String rawSoLuong = req.getParameter("soLuong");
         int soLuong = ParamUtil.getInt(req, "soLuong", 0);
 
         DichVu dv = (idDichVu != null) ? dichVuDAO.findById(idDichVu) : null;
         if (dv == null) {
+            req.setAttribute("addDichVu", idDichVu);
+            req.setAttribute("addSoLuong", rawSoLuong);
             fail(req, resp, "Vui lòng chọn dịch vụ hợp lệ!", idDatPhong);
             return;
         }
         if (soLuong < 1 || soLuong > MAX_SO_LUONG) {
+            req.setAttribute("addDichVu", idDichVu);
+            req.setAttribute("addSoLuong", rawSoLuong);
             fail(req, resp, "Số lượng phải là số nguyên từ 1 đến " + MAX_SO_LUONG + "!", idDatPhong);
             return;
         }
@@ -102,9 +107,13 @@ public class DichVuStaffServlet extends HttpServlet {
                 success(req, resp, idDatPhong, "Đã thêm " + soLuong + " × " + dv.getTenDichVu() + "."
                         + invoiceNote(chiTietDAO.refreshInvoice(idDatPhong)));
             } else {
+                req.setAttribute("addDichVu", idDichVu);
+                req.setAttribute("addSoLuong", rawSoLuong);
                 fail(req, resp, "Thêm dịch vụ thất bại!", idDatPhong);
             }
         } catch (SQLException e) {
+            req.setAttribute("addDichVu", idDichVu);
+            req.setAttribute("addSoLuong", rawSoLuong);
             fail(req, resp, sqlMessage(e, "Thêm dịch vụ thất bại!"), idDatPhong);
         }
     }

@@ -11,19 +11,19 @@
             <h1 class="h3 fw-semibold mb-1">Quản lý Hóa đơn &amp; Thu tiền</h1>
             <p class="text-muted mb-0">Theo dõi hóa đơn (10 dòng/trang), xem chi tiết phòng + dịch vụ và thu tiền tại quầy</p>
         </div>
-        <span class="pcx-badge-neutral">Tổng cộng: <strong>${totalItems}</strong> hóa đơn</span>
+        <span class="pcx-badge pcx-badge-neutral">Tổng cộng: <strong class="luna-tabular">${totalItems}</strong> hóa đơn</span>
     </div>
 
     <c:if test="${not empty message}">
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle me-1"></i> <c:out value="${message}"/>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-success alert-dismissible fade show" role="status" aria-live="polite">
+            <i class="bi bi-check-circle me-1" aria-hidden="true"></i> <c:out value="${message}"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     </c:if>
     <c:if test="${not empty error}">
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle me-1"></i> <c:out value="${error}"/>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert" aria-live="polite">
+            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> <c:out value="${error}"/>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     </c:if>
 
@@ -33,13 +33,13 @@
             <div class="col-lg-8">
                 <form method="get" action="${pageContext.request.contextPath}/staff/hoa-don" class="row g-2 align-items-end">
                     <div class="col-md-5">
-                        <label class="form-label small fw-semibold mb-1">Tìm kiếm</label>
-                        <input type="text" name="keyword" value="<c:out value='${keyword}'/>"
-                               class="form-control" placeholder="Mã HĐ, tên khách, số phòng..." />
+                        <label for="hdKeyword" class="form-label small fw-semibold mb-1">Tìm kiếm</label>
+                        <input id="hdKeyword" type="text" name="keyword" value="<c:out value='${keyword}'/>"
+                               class="form-control" autocomplete="off" placeholder="Mã HĐ, tên khách, số phòng…" />
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold mb-1">Trạng thái</label>
-                        <select name="trangThai" class="form-select">
+                        <label for="hdTrangThai" class="form-label small fw-semibold mb-1">Trạng thái</label>
+                        <select id="hdTrangThai" name="trangThai" class="form-select">
                             <option value="">-- Tất cả trạng thái --</option>
                             <option value="Chưa thanh toán" ${selectedTrangThai == 'Chưa thanh toán' ? 'selected' : ''}>Chưa thanh toán</option>
                             <option value="Thanh toán một phần" ${selectedTrangThai == 'Thanh toán một phần' ? 'selected' : ''}>Thanh toán một phần</option>
@@ -48,9 +48,9 @@
                         </select>
                     </div>
                     <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-pcx-primary flex-grow-1"><i class="bi bi-search me-1"></i>Lọc</button>
-                        <a href="${pageContext.request.contextPath}/staff/hoa-don" class="btn btn-pcx-outline" title="Làm mới">
-                            <i class="bi bi-arrow-clockwise"></i>
+                        <button type="submit" class="btn btn-pcx-primary flex-grow-1"><i class="bi bi-search me-1" aria-hidden="true"></i>Lọc</button>
+                        <a href="${pageContext.request.contextPath}/staff/hoa-don" class="btn btn-pcx-outline" aria-label="Làm mới bộ lọc" title="Làm mới">
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                         </a>
                     </div>
                 </form>
@@ -60,8 +60,8 @@
                 <form method="post" action="${pageContext.request.contextPath}/staff/hoa-don" class="d-flex gap-2 align-items-end">
                     <input type="hidden" name="action" value="create" />
                     <div class="flex-grow-1">
-                        <label class="form-label small fw-semibold mb-1">Lập hóa đơn cho đơn chưa có HĐ</label>
-                        <select name="idDatPhong" class="form-select" required>
+                        <label for="hdDatPhong" class="form-label small fw-semibold mb-1">Lập hóa đơn cho đơn chưa có HĐ</label>
+                        <select id="hdDatPhong" name="idDatPhong" class="form-select" required>
                             <option value="">-- Chọn đơn đặt phòng --</option>
                             <c:forEach var="dp" items="${unbilledBookings}">
                                 <option value="${dp.idDatPhong}">
@@ -70,7 +70,7 @@
                             </c:forEach>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-pcx-primary text-nowrap"><i class="bi bi-plus-circle me-1"></i>Lập HĐ</button>
+                    <button type="submit" class="btn btn-pcx-primary text-nowrap"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Lập HĐ</button>
                 </form>
             </div>
         </div>
@@ -95,7 +95,13 @@
                 </thead>
                 <tbody>
                     <c:forEach var="row" items="${invoices}">
-                        <tr class="${detailHD != null && detailHD.idHoaDon == row[0] ? 'table-active' : ''}">
+                        <c:url var="detailUrl" value="/staff/hoa-don">
+                            <c:param name="detailId" value="${row[0]}" />
+                            <c:param name="page" value="${currentPage}" />
+                            <c:param name="trangThai" value="${selectedTrangThai}" />
+                            <c:param name="keyword" value="${keyword}" />
+                        </c:url>
+                        <tr class="${detailHD != null && detailHD.idHoaDon == row[0] ? 'table-primary' : ''}">
                             <td class="luna-tabular fw-semibold">#${row[0]}</td>
                             <td class="small luna-tabular"><fmt:formatDate value="${row[1]}" pattern="dd/MM/yyyy HH:mm"/></td>
                             <td><c:out value="${row[6]}"/></td>
@@ -105,16 +111,15 @@
                             <td class="text-end luna-tabular text-success"><fmt:formatNumber value="${row[5]}" pattern="#,##0"/> đ</td>
                             <td>
                                 <c:choose>
-                                    <c:when test="${row[3] == 'Đã thanh toán'}"><span class="pcx-badge-success"><c:out value="${row[3]}"/></span></c:when>
-                                    <c:when test="${row[3] == 'Thanh toán một phần'}"><span class="pcx-badge-warning"><c:out value="${row[3]}"/></span></c:when>
-                                    <c:when test="${row[3] == 'Đã hủy'}"><span class="pcx-badge-danger"><c:out value="${row[3]}"/></span></c:when>
-                                    <c:otherwise><span class="pcx-badge-info"><c:out value="${row[3]}"/></span></c:otherwise>
+                                    <c:when test="${row[3] == 'Đã thanh toán'}"><span class="pcx-badge pcx-badge-success"><c:out value="${row[3]}"/></span></c:when>
+                                    <c:when test="${row[3] == 'Thanh toán một phần'}"><span class="pcx-badge pcx-badge-warning"><c:out value="${row[3]}"/></span></c:when>
+                                    <c:when test="${row[3] == 'Đã hủy'}"><span class="pcx-badge pcx-badge-danger"><c:out value="${row[3]}"/></span></c:when>
+                                    <c:otherwise><span class="pcx-badge pcx-badge-info"><c:out value="${row[3]}"/></span></c:otherwise>
                                 </c:choose>
                             </td>
                             <td class="text-end">
-                                <a href="${pageContext.request.contextPath}/staff/hoa-don?detailId=${row[0]}&page=${currentPage}&trangThai=${selectedTrangThai}&keyword=${keyword}"
-                                   class="btn btn-sm btn-pcx-outline">
-                                    <i class="bi bi-eye me-1"></i>Chi tiết
+                                <a href="${detailUrl}" class="btn btn-sm btn-pcx-outline text-nowrap">
+                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>Chi tiết
                                 </a>
                             </td>
                         </tr>
@@ -130,18 +135,33 @@
 
         <!-- PHÂN TRANG -->
         <c:if test="${totalPages > 1}">
-            <nav class="mt-3 d-flex justify-content-center">
+            <nav class="mt-3 d-flex justify-content-center" aria-label="Phân trang hóa đơn">
                 <ul class="pagination pcx-pagination mb-0">
+                    <c:url var="prevUrl" value="/staff/hoa-don">
+                        <c:param name="page" value="${currentPage - 1}" />
+                        <c:param name="trangThai" value="${selectedTrangThai}" />
+                        <c:param name="keyword" value="${keyword}" />
+                    </c:url>
                     <li class="page-item ${currentPage <= 1 ? 'disabled' : ''}">
-                        <a class="page-link" href="${pageContext.request.contextPath}/staff/hoa-don?page=${currentPage - 1}&trangThai=${selectedTrangThai}&keyword=${keyword}">Trước</a>
+                        <a class="page-link" href="${prevUrl}"${currentPage <= 1 ? ' tabindex="-1" aria-disabled="true"' : ''}>Trước</a>
                     </li>
                     <c:forEach begin="1" end="${totalPages}" var="p">
+                        <c:url var="pageUrl" value="/staff/hoa-don">
+                            <c:param name="page" value="${p}" />
+                            <c:param name="trangThai" value="${selectedTrangThai}" />
+                            <c:param name="keyword" value="${keyword}" />
+                        </c:url>
                         <li class="page-item ${p == currentPage ? 'active' : ''}">
-                            <a class="page-link" href="${pageContext.request.contextPath}/staff/hoa-don?page=${p}&trangThai=${selectedTrangThai}&keyword=${keyword}">${p}</a>
+                            <a class="page-link luna-tabular" href="${pageUrl}"${p == currentPage ? ' aria-current="page"' : ''}>${p}</a>
                         </li>
                     </c:forEach>
+                    <c:url var="nextUrl" value="/staff/hoa-don">
+                        <c:param name="page" value="${currentPage + 1}" />
+                        <c:param name="trangThai" value="${selectedTrangThai}" />
+                        <c:param name="keyword" value="${keyword}" />
+                    </c:url>
                     <li class="page-item ${currentPage >= totalPages ? 'disabled' : ''}">
-                        <a class="page-link" href="${pageContext.request.contextPath}/staff/hoa-don?page=${currentPage + 1}&trangThai=${selectedTrangThai}&keyword=${keyword}">Sau</a>
+                        <a class="page-link" href="${nextUrl}"${currentPage >= totalPages ? ' tabindex="-1" aria-disabled="true"' : ''}>Sau</a>
                     </li>
                 </ul>
             </nav>
@@ -152,10 +172,18 @@
     <c:if test="${not empty detailHD}">
         <div class="pcx-panel p-3 p-md-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                <h2 class="h5 fw-semibold mb-0">
-                    Chi tiết Hóa đơn #${detailHD.idHoaDon}
-                    <small class="text-muted fw-normal">(Đơn đặt #${detailDP.idDatPhong})</small>
-                </h2>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h2 class="h5 fw-semibold mb-0">
+                        Chi tiết Hóa đơn #${detailHD.idHoaDon}
+                        <small class="text-muted fw-normal">(Đơn đặt #${detailDP.idDatPhong})</small>
+                    </h2>
+                    <c:choose>
+                        <c:when test="${detailHD.trangThai == 'Đã thanh toán'}"><span class="pcx-badge pcx-badge-success"><c:out value="${detailHD.trangThai}"/></span></c:when>
+                        <c:when test="${detailHD.trangThai == 'Thanh toán một phần'}"><span class="pcx-badge pcx-badge-warning"><c:out value="${detailHD.trangThai}"/></span></c:when>
+                        <c:when test="${detailHD.trangThai == 'Đã hủy'}"><span class="pcx-badge pcx-badge-danger"><c:out value="${detailHD.trangThai}"/></span></c:when>
+                        <c:otherwise><span class="pcx-badge pcx-badge-info"><c:out value="${detailHD.trangThai}"/></span></c:otherwise>
+                    </c:choose>
+                </div>
                 <div class="d-flex gap-2">
                     <!-- Tính lại tổng tiền nếu vừa thêm dịch vụ -->
                     <c:if test="${detailHD.trangThai != 'Đã thanh toán' && detailHD.trangThai != 'Đã hủy'}">
@@ -163,7 +191,7 @@
                             <input type="hidden" name="action" value="create" />
                             <input type="hidden" name="idDatPhong" value="${detailDP.idDatPhong}" />
                             <button type="submit" class="btn btn-sm btn-pcx-outline">
-                                <i class="bi bi-calculator me-1"></i>Tính lại tổng tiền
+                                <i class="bi bi-calculator me-1" aria-hidden="true"></i>Tính lại tổng tiền
                             </button>
                         </form>
                     </c:if>
@@ -175,7 +203,7 @@
                             <input type="hidden" name="action" value="cancel" />
                             <input type="hidden" name="idHoaDon" value="${detailHD.idHoaDon}" />
                             <button type="submit" class="btn btn-sm btn-danger">
-                                <i class="bi bi-x-circle me-1"></i>Hủy hóa đơn (Admin)
+                                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Hủy hóa đơn (Admin)
                             </button>
                         </form>
                     </c:if>
@@ -188,10 +216,12 @@
                         <div class="col-sm-6"><strong>Khách hàng:</strong> <c:out value="${detailKH.hoTen}"/> (<c:out value="${detailKH.sdt}"/>)</div>
                         <div class="col-sm-6"><strong>Phòng:</strong> <c:out value="${detailPhong.soPhong}"/> – <c:out value="${detailLoaiPhong.tenLoai}"/></div>
                         <div class="col-sm-6"><strong>Check-in / Check-out:</strong>
-                            <fmt:formatDate value="${detailDP.ngayCheckin}" pattern="dd/MM/yyyy"/> –
-                            <fmt:formatDate value="${detailDP.ngayCheckout}" pattern="dd/MM/yyyy"/>
+                            <span class="luna-tabular"><fmt:formatDate value="${detailDP.ngayCheckin}" pattern="dd/MM/yyyy"/> – <fmt:formatDate value="${detailDP.ngayCheckout}" pattern="dd/MM/yyyy"/></span>
                         </div>
-                        <div class="col-sm-6"><strong>Nhân viên phụ trách:</strong>
+                        <div class="col-sm-6"><strong>Ngày lập hóa đơn:</strong>
+                            <span class="luna-tabular"><fmt:formatDate value="${detailHD.ngayLap}" pattern="dd/MM/yyyy HH:mm"/></span>
+                        </div>
+                        <div class="col-sm-12"><strong>Nhân viên phụ trách:</strong>
                             <c:out value="${detailNV != null ? detailNV.hoTen : 'Khách đặt Online'}"/>
                         </div>
                     </div>
@@ -278,24 +308,24 @@
 
                     <c:if test="${conLai > 0 && detailHD.trangThai != 'Đã hủy'}">
                         <form method="post" action="${pageContext.request.contextPath}/staff/hoa-don" class="border rounded p-3">
-                            <h3 class="h6 fw-semibold mb-3"><i class="bi bi-cash-coin me-1"></i>Thu tiền tại quầy</h3>
+                            <h3 class="h6 fw-semibold mb-3"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Thu tiền tại quầy</h3>
                             <input type="hidden" name="action" value="pay" />
                             <input type="hidden" name="idHoaDon" value="${detailHD.idHoaDon}" />
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold">Số tiền thu (VNĐ)</label>
-                                <input type="number" name="soTien" class="form-control luna-tabular"
+                                <label for="hdSoTien" class="form-label small fw-semibold">Số tiền thu (VNĐ)</label>
+                                <input id="hdSoTien" type="number" name="soTien" class="form-control luna-tabular"
                                        value="<fmt:formatNumber value='${conLai}' pattern='0'/>"
-                                       min="1000" max="<fmt:formatNumber value='${conLai}' pattern='0'/>" step="1000" required />
+                                       min="1" max="<fmt:formatNumber value='${conLai}' pattern='0'/>" step="1" required />
                             </div>
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold">Phương thức</label>
-                                <select name="phuongThuc" class="form-select" required>
+                                <label for="hdPhuongThuc" class="form-label small fw-semibold">Phương thức</label>
+                                <select id="hdPhuongThuc" name="phuongThuc" class="form-select" required>
                                     <option value="Tiền mặt">Tiền mặt</option>
                                     <option value="Chuyển khoản">Chuyển khoản</option>
                                 </select>
                             </div>
                             <button type="submit" class="btn btn-pcx-primary w-100">
-                                <i class="bi bi-check2-circle me-1"></i>Xác nhận thu tiền
+                                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Xác nhận thu tiền
                             </button>
                         </form>
                     </c:if>

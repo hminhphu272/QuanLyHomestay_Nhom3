@@ -47,8 +47,15 @@ public class ThongKeServlet extends HttpServlet {
             toDate = tmp;
         }
 
-        List<Object[]> revenueList = hoaDonDAO.getRevenueByDay(Date.valueOf(fromDate), Date.valueOf(toDate));
-        List<Object[]> topRooms = hoaDonDAO.getTop5BookedRooms();
+        boolean hasDateFilter = (tuNgayStr != null && !tuNgayStr.isBlank())
+                || (denNgayStr != null && !denNgayStr.isBlank());
+        Date sqlFrom = Date.valueOf(fromDate);
+        Date sqlTo = Date.valueOf(toDate);
+
+        List<Object[]> revenueList = hoaDonDAO.getRevenueByDay(sqlFrom, sqlTo);
+        List<Object[]> topRooms = hasDateFilter
+                ? hoaDonDAO.getTop5BookedRooms(sqlFrom, sqlTo)
+                : hoaDonDAO.getTop5BookedRooms(null, null);
 
         double tongDoanhThu = 0;
         int tongGiaoDich = 0;
