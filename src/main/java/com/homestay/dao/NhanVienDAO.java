@@ -91,4 +91,15 @@ public class NhanVienDAO implements CrudDAO<NhanVien, Integer> {
         }
         return null;
     }
+
+    /** Phân quyền nhân viên (đổi vai trò & chức vụ) qua sp_PhanQuyenNhanVien */
+    public int phanQuyen(Integer idNhanVien, Integer idVaiTro, String chucVu) {
+        String sql = "{CALL sp_PhanQuyenNhanVien(?, ?, ?)}";
+        try {
+            return JdbcUtil.executeUpdate(sql, idNhanVien, idVaiTro, chucVu);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
 }

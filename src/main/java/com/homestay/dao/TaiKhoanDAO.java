@@ -1,6 +1,9 @@
 package com.homestay.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import com.homestay.entity.TaiKhoan;
@@ -188,5 +191,127 @@ public class TaiKhoanDAO implements CrudDAO<TaiKhoan, Integer> {
             e.printStackTrace();
         }
         return 0;
+    }
+
+    /** Thêm mới tài khoản và trả về idTaiKhoan vừa sinh (0 nếu thất bại) */
+    public int createAndReturnId(TaiKhoan entity) {
+        String sql = "INSERT INTO TaiKhoan(username, password, email, trangThai, idVaiTro) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = JdbcUtil.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, entity.getUsername());
+            stmt.setString(2, PasswordUtil.ensureHashed(entity.getPassword()));
+            stmt.setString(3, entity.getEmail());
+            stmt.setString(4, entity.getTrangThai() != null ? entity.getTrangThai() : "Hoạt động");
+            stmt.setInt(5, entity.getIdVaiTro());
+            if (stmt.executeUpdate() > 0) {
+                try (ResultSet keys = stmt.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        return keys.getInt(1);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    /** Cập nhật mật khẩu mới (tự băm SHA-256) */
+    public int updatePassword(Integer idTaiKhoan, String newPassword) {
+        if (idTaiKhoan == null || newPassword == null) {
+            return 0;
+        }
+        String sql = "UPDATE TaiKhoan SET password = ? WHERE idTaiKhoan = ?";
+        try {
+            return JdbcUtil.executeUpdate(sql, PasswordUtil.ensureHashed(newPassword), idTaiKhoan);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    /** Cập nhật email và vai trò mà không làm thay đổi mật khẩu hiện tại */
+    public int updateEmailAndRole(Integer idTaiKhoan, String email, Integer idVaiTro) {
+        String sql = "UPDATE TaiKhoan SET email = ?, idVaiTro = ? WHERE idTaiKhoan = ?";
+        try {
+            return JdbcUtil.executeUpdate(sql, email, idVaiTro, idTaiKhoan);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    /** Tìm kiếm kết hợp phân trang tài khoản & nhân viên (Lab 5 - Bài 2) */
+    public List<TaiKhoan> search(String keyword, String email, Integer idVaiTro, String trangThai,
+            int page, int pageSize) {
+        List<TaiKhoan> list = new ArrayList<>();
+        StringBuilder sql = new StringBuilder(
+                "SELECT tk.* FROM TaiKhoan tk "
+                + "LEFT JOIN NhanVien nv ON nv.idTaiKhoan = tk.idTaiKhoan "
+                + "LEFT JOIN KhachHang kh ON kh.idTaiKhoan = tk.idTaiKhoan "
+                + "WHERE 1 = 1 ");
+        List<Object> params = new ArrayList<>();
+        buildWhereClause(sql, params, keyword, email, idVaiTro, trangThai);
+        sql.append(" ORDER BY tk.idTaiKhoan ASC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY");
+        params.add(Math.max(0, (page - 1) * pageSize));
+        params.add(pageSize);
+
+        try (ResultSet rs = JdbcUtil.executeQuery(sql.toString(), params.toArray())) {
+            while (rs.next()) {
+                list.add(new TaiKhoan(
+                        rs.getInt("idTaiKhoan"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("email"),
+                        rs.getString("trangThai"),
+                        rs.getInt("idVaiTro")));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    /** Đếm tổng số tài khoản khớp điều kiện tìm kiếm để tính số trang */
+    public int countSearch(String keyword, String email, Integer idVaiTro, String trangThai) {
+        StringBuilder sql = new StringBuilder(
+                "SELECT COUNT(*) FROM TaiKhoan tk "
+                + "LEFT JOIN NhanVien nv ON nv.idTaiKhoan = tk.idTaiKhoan "
+                + "LEFT JOIN KhachHang kh ON kh.idTaiKhoan = tk.idTaiKhoan "
+                + "WHERE 1 = 1 ");
+        List<Object> params = new ArrayList<>();
+        buildWhereClause(sql, params, keyword, email, idVaiTro, trangThai);
+
+        try (ResultSet rs = JdbcUtil.executeQuery(sql.toString(), params.toArray())) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    private void buildWhereClause(StringBuilder sql, List<Object> params,
+            String keyword, String email, Integer idVaiTro, String trangThai) {
+        if (keyword != null && !keyword.isBlank()) {
+            String pattern = "%" + keyword.trim() + "%";
+            sql.append(" AND (tk.username LIKE ? OR ISNULL(nv.hoTen, N'') LIKE ? OR ISNULL(kh.hoTen, N'') LIKE ?) ");
+            params.add(pattern);
+            params.add(pattern);
+            params.add(pattern);
+        }
+        if (email != null && !email.isBlank()) {
+            sql.append(" AND ISNULL(tk.email, '') LIKE ? ");
+            params.add("%" + email.trim() + "%");
+        }
+        if (idVaiTro != null) {
+            sql.append(" AND tk.idVaiTro = ? ");
+            params.add(idVaiTro);
+        }
+        if (trangThai != null && !trangThai.isBlank()) {
+            sql.append(" AND tk.trangThai = ? ");
+            params.add(trangThai.trim());
+        }
     }
 }
