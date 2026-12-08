@@ -154,4 +154,4 @@ public class ChiTietDichVuDAO implements CrudDAO<ChiTietDichVu, Integer> {
                 + "WHERE idDatPhong = ? AND trangThai <> N'Đã hủy'";
         return JdbcUtil.executeUpdate(sql, idDatPhong);
     }
-}
+}// update dich vu
