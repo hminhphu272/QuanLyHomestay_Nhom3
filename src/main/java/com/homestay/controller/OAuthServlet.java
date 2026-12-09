@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import com.homestay.dao.TaiKhoanDAO;
 import com.homestay.entity.TaiKhoan;
 import com.homestay.util.AuthUtil;
+import com.homestay.util.MailUtil;
 import com.homestay.util.ParamUtil;
 
 import jakarta.servlet.ServletException;
@@ -212,6 +213,7 @@ public class OAuthServlet extends HttpServlet {
             return;
         }
 
+        MailUtil.sendWelcomeEmailAsync(cleanEmail, hoTen, username);
         String securityUri = AuthUtil.getSecurityUri(req);
         req.getSession(true);
         req.changeSessionId();
