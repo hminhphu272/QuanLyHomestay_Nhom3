@@ -77,7 +77,7 @@ public class DatPhongStaffServlet extends HttpServlet {
             error = "Không tìm thấy hồ sơ nhân viên đăng nhập.";
         else {
             Phong room = phongDAO.findById(roomId);
-            if (room == null || !"Trống".equals(room.getTrangThai())) error = "Chỉ được chọn phòng đang Trống.";
+            if (room == null || "Bảo trì".equals(room.getTrangThai())) error = "Không thể đặt phòng đang Bảo trì.";
         }
         if (error == null) {
             int id = datPhongDAO.createWalkIn(name, phone, cccd, roomId, Date.valueOf(in), Date.valueOf(out), employeeId);

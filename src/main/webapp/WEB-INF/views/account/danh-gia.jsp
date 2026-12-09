@@ -105,7 +105,7 @@
                                                         <c:set var="star" value="${5 - idx}" />
                                                         <input type="radio" id="roomStar${star}" name="soSaoPhong" value="${star}"
                                                                ${roomStarVal == star ? 'checked' : ''} required>
-                                                        <label for="roomStar${star}" title="${star} sao">
+                                                        <label for="roomStar${star}" title="${star} sao" aria-label="${star} sao">
                                                             <i class="bi bi-star-fill" aria-hidden="true"></i>
                                                         </label>
                                                     </c:forEach>
@@ -121,7 +121,7 @@
                                                         <c:set var="star" value="${5 - idx}" />
                                                         <input type="radio" id="serviceStar${star}" name="soSaoDichVu" value="${star}"
                                                                ${serviceStarVal == star ? 'checked' : ''} required>
-                                                        <label for="serviceStar${star}" title="${star} sao">
+                                                        <label for="serviceStar${star}" title="${star} sao" aria-label="${star} sao">
                                                             <i class="bi bi-star-fill" aria-hidden="true"></i>
                                                         </label>
                                                     </c:forEach>
@@ -138,11 +138,11 @@
                                             </div>
                                             <textarea id="noiDung" name="noiDung" rows="4" maxlength="500"
                                                       class="form-control" required
-                                                      placeholder="Chia sẻ cảm nhận về không gian phòng, sự sạch sẽ và thái độ phục vụ..."><c:out value="${noiDung}"/></textarea>
+                                                      placeholder="Chia sẻ cảm nhận về không gian phòng, sự sạch sẽ và thái độ phục vụ…"><c:out value="${noiDung}"/></textarea>
                                         </div>
 
                                         <div class="d-grid">
-                                            <button type="submit" class="btn btn-pcx">
+                                            <button id="lunaReviewBtn" type="submit" class="btn btn-pcx">
                                                 <i class="bi bi-send me-1" aria-hidden="true"></i>Gửi đánh giá
                                             </button>
                                         </div>
@@ -238,6 +238,14 @@
     }
     textarea.addEventListener('input', updateCount);
     updateCount();
+    var reviewBtn = document.getElementById('lunaReviewBtn');
+    var form = reviewBtn ? reviewBtn.closest('form') : null;
+    if (form && reviewBtn) {
+        form.addEventListener('submit', function() {
+            reviewBtn.disabled = true;
+            reviewBtn.textContent = 'Đang gửi…';
+        });
+    }
 })();
 </script>
 

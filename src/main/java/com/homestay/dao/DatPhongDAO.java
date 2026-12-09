@@ -105,16 +105,20 @@ public class DatPhongDAO implements CrudDAO<DatPhong, Integer> {
         return list;
     }
 
-    /** Chỉ cho phép chủ đơn hủy khi đơn vẫn ở trạng thái Đã đặt. */
+    /** Chỉ cho phép chủ đơn hủy khi đơn vẫn ở trạng thái Đã đặt (xác minh chủ đơn rồi gọi sp_HuyDatPhong). */
     public int cancelBookingForCustomer(Integer idDatPhong, Integer idKhachHang) {
-        String sql = "UPDATE DatPhong SET trangThai = N'Đã hủy' "
-                + "WHERE idDatPhong = ? AND idKhachHang = ? AND trangThai = N'Đã đặt'";
-        try {
-            return JdbcUtil.executeUpdate(sql, idDatPhong, idKhachHang);
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (idDatPhong == null || idKhachHang == null) {
             return 0;
         }
+        String checkSql = "SELECT COUNT(*) FROM DatPhong WHERE idDatPhong = ? AND idKhachHang = ? AND trangThai = N'Đã đặt'";
+        try (ResultSet rs = JdbcUtil.executeQuery(checkSql, idDatPhong, idKhachHang)) {
+            if (rs.next() && rs.getInt(1) > 0) {
+                return cancelBooking(idDatPhong);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 
     @Override

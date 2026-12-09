@@ -397,9 +397,12 @@ GO
 -- Lich su dat phong cua khach
 CREATE PROCEDURE sp_LichSuDatPhong @idKhachHang INT
 AS
-    SELECT d.idDatPhong, p.soPhong, lp.tenLoai, d.ngayCheckin, d.ngayCheckout,
+    SELECT d.idDatPhong, kh.hoTen, kh.sdt,
+           p.soPhong, lp.tenLoai, d.ngayCheckin, d.ngayCheckout,
            d.hinhThuc, d.trangThai, dbo.fn_TinhTienPhong(d.idDatPhong) AS tienPhong
-    FROM DatPhong d JOIN Phong p ON p.idPhong = d.idPhong
+    FROM DatPhong d
+    JOIN KhachHang kh ON kh.idKhachHang = d.idKhachHang
+    JOIN Phong p ON p.idPhong = d.idPhong
     JOIN LoaiPhong lp ON lp.idLoaiPhong = p.idLoaiPhong
     WHERE d.idKhachHang = @idKhachHang
     ORDER BY d.ngayDat DESC;

@@ -1,9 +1,10 @@
 package com.homestay.dao;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -35,6 +36,12 @@ public class PhongClientDAO {
     /** Dùng stored procedure có sẵn để lọc loại phòng và ngày còn trống. */
     public List<Map<String, Object>> searchRooms(java.sql.Date checkIn, java.sql.Date checkOut,
             Integer roomTypeId) throws SQLException {
+        return searchRooms(checkIn, checkOut, roomTypeId, null, null);
+    }
+
+    /** Lọc phòng trống đa tiêu chí qua sp_TimKiemPhong (ngày, loại phòng, sức chứa, giá tối đa). */
+    public List<Map<String, Object>> searchRooms(java.sql.Date checkIn, java.sql.Date checkOut,
+            Integer roomTypeId, Integer sucChua, BigDecimal giaToiDa) throws SQLException {
         List<Map<String, Object>> result = new ArrayList<>();
         // Bind explicit SQL types. JdbcUtil's generic NULL binding becomes VARBINARY
         // on SQL Server, which cannot be converted to DATE in this procedure.
@@ -55,8 +62,16 @@ public class PhongClientDAO {
             } else {
                 statement.setInt(3, roomTypeId);
             }
-            statement.setNull(4, Types.INTEGER);
-            statement.setNull(5, Types.DECIMAL);
+            if (sucChua == null) {
+                statement.setNull(4, Types.INTEGER);
+            } else {
+                statement.setInt(4, sucChua);
+            }
+            if (giaToiDa == null) {
+                statement.setNull(5, Types.DECIMAL);
+            } else {
+                statement.setBigDecimal(5, giaToiDa);
+            }
             try (ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
                     result.add(readRoom(rs));

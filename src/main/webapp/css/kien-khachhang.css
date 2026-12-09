@@ -113,3 +113,21 @@
 .luna-star-picker label:hover {
     transform: scale(1.1);
 }
+
+.luna-star-picker input:focus-visible + label {
+    outline: 2px solid var(--pcx-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-oauth,
+    .luna-star-picker label {
+        transition: none;
+    }
+
+    .btn-oauth:hover,
+    .luna-star-picker label:hover {
+        transform: none;
+    }
+}

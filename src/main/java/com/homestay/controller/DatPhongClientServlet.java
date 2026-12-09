@@ -64,11 +64,13 @@ public class DatPhongClientServlet extends HttpServlet {
             LocalDate checkOut = parseDate(req, "ngayCheckout");
             String hoTen = ParamUtil.getString(req, "hoTen", "").trim();
             String sdt = ParamUtil.getString(req, "sdt", "").trim();
+            String rawCheckIn = ParamUtil.getString(req, "ngayCheckin", "");
+            String rawCheckOut = ParamUtil.getString(req, "ngayCheckout", "");
             String error = validateBooking(idPhong, checkIn, checkOut, hoTen, sdt);
             if (error != null) {
-                resp.sendRedirect(req.getContextPath() + "/phong?id=" + idPhong
-                        + "&ngayCheckin=" + URLEncoder.encode(req.getParameter("ngayCheckin"), StandardCharsets.UTF_8)
-                        + "&ngayCheckout=" + URLEncoder.encode(req.getParameter("ngayCheckout"), StandardCharsets.UTF_8)
+                resp.sendRedirect(req.getContextPath() + "/phong?id=" + (idPhong != null ? idPhong : "")
+                        + "&ngayCheckin=" + URLEncoder.encode(rawCheckIn, StandardCharsets.UTF_8)
+                        + "&ngayCheckout=" + URLEncoder.encode(rawCheckOut, StandardCharsets.UTF_8)
                         + "&formError=" + URLEncoder.encode(error, StandardCharsets.UTF_8));
                 return;
             }
@@ -76,7 +78,7 @@ public class DatPhongClientServlet extends HttpServlet {
             try {
                 boolean available = phongDAO.searchRooms(Date.valueOf(checkIn), Date.valueOf(checkOut), null)
                         .stream().anyMatch(room -> idPhong.equals(room.get("idPhong"))
-                                && "Trống".equals(room.get("trangThai")));
+                                && !"Bảo trì".equals(room.get("trangThai")));
                 if (!available) {
                     showHistory(req, resp, "Phòng không còn trống trong khoảng ngày đã chọn.");
                     return;
@@ -134,10 +136,9 @@ public class DatPhongClientServlet extends HttpServlet {
 
     private String validateBooking(Integer idPhong, LocalDate checkIn, LocalDate checkOut,
             String hoTen, String sdt) {
-        if (hoTen.isBlank() || sdt.isBlank()) {
-            return "Vui lòng nhập họ tên và số điện thoại.";
-        }
-        if (hoTen.length() > 100 || !sdt.matches("[0-9+(). -]{9,15}")) {
+        // Hỗ trợ cả đặt nhanh từ danh sách phòng (không gửi hoTen/sdt) và form chi tiết
+        if ((!hoTen.isBlank() && hoTen.length() > 100)
+                || (!sdt.isBlank() && !sdt.matches("[0-9+(). -]{9,15}"))) {
             return "Họ tên hoặc số điện thoại chưa hợp lệ.";
         }
         if (idPhong == null || checkIn == null || checkOut == null) {

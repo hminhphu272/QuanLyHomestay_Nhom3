@@ -52,7 +52,7 @@
                                        class="form-control" minlength="3" maxlength="50"
                                        pattern="[A-Za-z0-9._-]{3,50}"
                                        title="Từ 3–50 ký tự gồm chữ không dấu, số hoặc . _ -"
-                                       autocomplete="username" placeholder="VD: khach07" required>
+                                       autocomplete="username" spellcheck="false" placeholder="VD: khach07…" required>
                             </div>
 
                             <div class="col-md-6">
@@ -62,7 +62,7 @@
                                 <input id="email" name="email" type="email"
                                        value="<c:out value='${email}'/>"
                                        class="form-control" maxlength="100"
-                                       autocomplete="email" placeholder="VD: tenban@gmail.com" required>
+                                       autocomplete="email" spellcheck="false" placeholder="VD: tenban@gmail.com…" required>
                             </div>
 
                             <div class="col-md-6">
@@ -114,8 +114,8 @@
                                 <input id="cccd" name="cccd" type="text"
                                        value="<c:out value='${cccd}'/>"
                                        class="form-control luna-tabular" maxlength="20"
-                                       pattern="[0-9]{9,12}" inputmode="numeric"
-                                       title="Gồm 9–12 chữ số" placeholder="VD: 079204001234">
+                                       pattern="[0-9]{9,12}" inputmode="numeric" autocomplete="off"
+                                       title="Gồm 9–12 chữ số" placeholder="VD: 079204001234…">
                             </div>
 
                             <div class="col-md-6">
@@ -125,12 +125,12 @@
                                 <input id="diaChi" name="diaChi" type="text"
                                        value="<c:out value='${diaChi}'/>"
                                        class="form-control" maxlength="200"
-                                       autocomplete="street-address" placeholder="VD: Quận 12, TP. Hồ Chí Minh">
+                                       autocomplete="street-address" placeholder="VD: Quận 12, TP. Hồ Chí Minh…">
                             </div>
                         </div>
 
                         <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-pcx py-2">
+                            <button id="lunaRegisterBtn" type="submit" class="btn btn-pcx py-2">
                                 Đăng ký tài khoản
                             </button>
                         </div>
@@ -179,6 +179,16 @@ document.querySelectorAll('[data-toggle-pass]').forEach(function(btn) {
         icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
 });
+(function() {
+    var regBtn = document.getElementById('lunaRegisterBtn');
+    var form = regBtn ? regBtn.closest('form') : null;
+    if (form && regBtn) {
+        form.addEventListener('submit', function() {
+            regBtn.disabled = true;
+            regBtn.textContent = 'Đang đăng ký…';
+        });
+    }
+})();
 </script>
 
 <jsp:include page="/WEB-INF/views/layout/footer.jsp" />

@@ -1,0 +1,9 @@
+# Copy file nay thanh oauth.properties cung thu muc (KHONG commit file oauth.properties co secret that len Git)
+# Callback URL khai bao tren Google Cloud Console / GitHub OAuth Apps:
+#   Google: http://localhost:8080/QuanLyHomestay_Nhom3/oauth/google/callback
+#   GitHub: http://localhost:8080/QuanLyHomestay_Nhom3/oauth/github/callback
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=

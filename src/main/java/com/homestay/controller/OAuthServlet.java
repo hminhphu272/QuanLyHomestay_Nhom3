@@ -182,8 +182,11 @@ public class OAuthServlet extends HttpServlet {
                 fail(req, resp, origin, "Tài khoản của bạn đang ở trạng thái Bị khóa!");
                 return;
             }
+            String securityUri = AuthUtil.getSecurityUri(req);
+            req.getSession(true);
+            req.changeSessionId();
             AuthUtil.setUser(req, user);
-            redirectAfterAuth(req, resp);
+            redirectAfterAuth(req, resp, securityUri, "/home");
             return;
         }
 
@@ -209,20 +212,24 @@ public class OAuthServlet extends HttpServlet {
             return;
         }
 
+        String securityUri = AuthUtil.getSecurityUri(req);
+        req.getSession(true);
+        req.changeSessionId();
         AuthUtil.setUser(req, newUser);
         req.getSession().setAttribute("flash",
                 "Đăng ký bằng " + provider + " thành công! Bạn có thể bổ sung số điện thoại trong Hồ sơ cá nhân.");
-        redirectAfterAuth(req, resp);
+        redirectAfterAuth(req, resp, securityUri, "/account/ho-so");
     }
 
-    private void redirectAfterAuth(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        String securityUri = AuthUtil.getSecurityUri(req);
-        if (securityUri != null && !securityUri.isBlank()) {
-            AuthUtil.removeSecurityUri(req);
+    private void redirectAfterAuth(HttpServletRequest req, HttpServletResponse resp,
+            String securityUri, String defaultPath) throws IOException {
+        AuthUtil.removeSecurityUri(req);
+        if (securityUri != null && !securityUri.isBlank()
+                && securityUri.startsWith("/") && !securityUri.startsWith("//")) {
             resp.sendRedirect(req.getContextPath() + securityUri);
             return;
         }
-        resp.sendRedirect(req.getContextPath() + "/home");
+        resp.sendRedirect(req.getContextPath() + defaultPath);
     }
 
     private String generateUniqueUsername(String email) {

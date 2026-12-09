@@ -51,7 +51,7 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        String rawUsername = ParamUtil.getString(req, "username", "").trim();
+        String username = ParamUtil.getString(req, "username", "").trim();
         String email = ParamUtil.getString(req, "email", "").trim().toLowerCase();
         String password = ParamUtil.getString(req, "password", "");
         String confirmPassword = ParamUtil.getString(req, "confirmPassword", "");
@@ -59,8 +59,6 @@ public class RegisterServlet extends HttpServlet {
         String sdt = ParamUtil.getString(req, "sdt", "").trim();
         String cccd = ParamUtil.getString(req, "cccd", "").trim();
         String diaChi = ParamUtil.getString(req, "diaChi", "").trim();
-
-        String username = normalizeUsername(rawUsername);
 
         String error = validate(username, email, password, confirmPassword, hoTen, sdt, cccd, diaChi);
         if (error == null && taiKhoanDAO.findByUsername(username) != null) {
@@ -71,7 +69,7 @@ public class RegisterServlet extends HttpServlet {
         }
 
         if (error != null) {
-            keepForm(req, rawUsername, email, hoTen, sdt, cccd, diaChi);
+            keepForm(req, username, email, hoTen, sdt, cccd, diaChi);
             req.setAttribute("error", error);
             req.getRequestDispatcher(VIEW).forward(req, resp);
             return;
@@ -95,16 +93,9 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        keepForm(req, rawUsername, email, hoTen, sdt, cccd, diaChi);
+        keepForm(req, username, email, hoTen, sdt, cccd, diaChi);
         req.setAttribute("error", "Đăng ký tài khoản thất bại, vui lòng thử lại!");
         req.getRequestDispatcher(VIEW).forward(req, resp);
-    }
-
-    private String normalizeUsername(String input) {
-        if (input == null || input.isEmpty()) return "";
-        int atIndex = input.indexOf('@');
-        String base = atIndex > 0 ? input.substring(0, atIndex) : input;
-        return base.replaceAll("[^A-Za-z0-9._-]", "");
     }
 
     private String validate(String username, String email, String password, String confirmPassword,

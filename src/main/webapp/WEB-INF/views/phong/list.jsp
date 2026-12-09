@@ -18,8 +18,8 @@
 
     <form action="${ctx}/phong" method="get" class="pcx-panel p-3 p-md-4 mb-4">
         <div class="row g-3 align-items-end">
-            <div class="col-md-4">
-                <label for="loai" class="form-label">Hạng phòng</label>
+            <div class="col-md-4 col-lg-3">
+                <label for="loai" class="form-label small fw-medium text-muted">Hạng phòng</label>
                 <select id="loai" name="loai" class="form-select">
                     <option value="">Tất cả hạng phòng</option>
                     <c:forEach var="type" items="${roomTypes}">
@@ -29,20 +29,35 @@
                     </c:forEach>
                 </select>
             </div>
-            <div class="col-sm-6 col-md-3">
-                <label for="ngayCheckin" class="form-label">Ngày nhận phòng</label>
+            <div class="col-sm-6 col-md-4 col-lg-2">
+                <label for="ngayCheckin" class="form-label small fw-medium text-muted">Ngày nhận phòng</label>
                 <input id="ngayCheckin" name="ngayCheckin" type="date" class="form-control"
                        min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckin}'/>" autocomplete="off">
             </div>
-            <div class="col-sm-6 col-md-3">
-                <label for="ngayCheckout" class="form-label">Ngày trả phòng</label>
+            <div class="col-sm-6 col-md-4 col-lg-2">
+                <label for="ngayCheckout" class="form-label small fw-medium text-muted">Ngày trả phòng</label>
                 <input id="ngayCheckout" name="ngayCheckout" type="date" class="form-control"
                        min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckout}'/>" autocomplete="off">
             </div>
-            <div class="col-md-2 d-grid">
-                <button type="submit" class="btn btn-pcx-primary">
-                    <i class="bi bi-search me-1" aria-hidden="true"></i>Tìm phòng
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="sucChua" class="form-label small fw-medium text-muted">Số khách tối thiểu</label>
+                <input id="sucChua" name="sucChua" type="number" min="1" max="20" inputmode="numeric"
+                       class="form-control luna-tabular" autocomplete="off"
+                       placeholder="VD: 2…" value="<c:out value='${sucChua}'/>">
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <label for="giaToiDa" class="form-label small fw-medium text-muted">Giá tối đa (₫)</label>
+                <input id="giaToiDa" name="giaToiDa" type="number" min="0" step="50000" inputmode="numeric"
+                       class="form-control luna-tabular" autocomplete="off"
+                       placeholder="VD: 1200000…" value="<c:out value='${giaToiDa}'/>">
+            </div>
+            <div class="col-md-4 col-lg-1 d-flex gap-1">
+                <button type="submit" class="btn btn-pcx-primary px-2 flex-grow-1 text-nowrap" aria-label="Tìm phòng" title="Tìm phòng">
+                    <i class="bi bi-search" aria-hidden="true"></i>
                 </button>
+                <a href="${ctx}/phong" class="btn btn-pcx-outline px-2 text-nowrap" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
             </div>
         </div>
     </form>
@@ -78,7 +93,7 @@
                                      alt="Phòng <c:out value='${room.soPhong}'/>">
                                 <span class="pcx-code-badge">#<c:out value="${room.soPhong}"/></span>
                                 <c:choose>
-                                    <c:when test="${datesValid && room.trangThai == 'Trống'}">
+                                    <c:when test="${datesValid && room.trangThai != 'Bảo trì'}">
                                         <span class="pcx-status-badge pcx-status-available">Có thể đặt</span>
                                     </c:when>
                                     <c:otherwise>
@@ -104,7 +119,7 @@
                                     </div>
                                     <div class="d-flex gap-2 flex-wrap justify-content-end">
                                         <a href="<c:out value='${detailUrl}'/>" class="btn btn-pcx-outline">Xem chi tiết</a>
-                                        <c:if test="${datesValid && room.trangThai == 'Trống'}">
+                                        <c:if test="${datesValid && room.trangThai != 'Bảo trì'}">
                                             <c:choose>
                                                 <c:when test="${not empty sessionScope.currentUser}">
                                                     <form action="${ctx}/account/dat-phong" method="post" class="d-inline">

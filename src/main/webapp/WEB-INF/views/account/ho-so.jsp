@@ -130,7 +130,7 @@
                                 <input id="email" name="email" type="email"
                                        value="<c:out value='${emailValue}'/>"
                                        class="form-control" maxlength="100"
-                                       autocomplete="email" placeholder="tenban@gmail.com" required>
+                                       autocomplete="email" spellcheck="false" placeholder="tenban@gmail.com…" required>
                             </div>
 
                             <div class="col-md-6">
@@ -158,9 +158,9 @@
                                         <input id="cccd" name="cccd" type="text"
                                                value="<c:out value='${khachHang.cccd}'/>"
                                                class="form-control luna-tabular" maxlength="20"
-                                               pattern="[0-9]{9,12}" inputmode="numeric"
+                                               pattern="[0-9]{9,12}" inputmode="numeric" autocomplete="off"
                                                title="Gồm 9–12 chữ số"
-                                               placeholder="VD: 079204001234">
+                                               placeholder="VD: 079204001234…">
                                     </div>
                                     <div class="col-12">
                                         <label for="diaChi" class="form-label small fw-medium text-muted">Địa chỉ</label>

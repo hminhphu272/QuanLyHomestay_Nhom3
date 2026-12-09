@@ -1,6 +1,7 @@
 package com.homestay.controller;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -37,7 +38,11 @@ public class PhongClientServlet extends HttpServlet {
         String typeValue = ParamUtil.getString(req, "loai", "");
         String checkInValue = ParamUtil.getString(req, "ngayCheckin", "");
         String checkOutValue = ParamUtil.getString(req, "ngayCheckout", "");
+        String sucChuaValue = ParamUtil.getString(req, "sucChua", "");
+        String giaToiDaValue = ParamUtil.getString(req, "giaToiDa", "");
         Integer roomTypeId = parsePositiveInt(typeValue);
+        Integer sucChua = parsePositiveInt(sucChuaValue);
+        BigDecimal giaToiDa = parseNonNegativeMoney(giaToiDaValue);
         Date checkIn = null;
         Date checkOut = null;
         String errorMessage = null;
@@ -45,6 +50,10 @@ public class PhongClientServlet extends HttpServlet {
 
         if (!typeValue.isEmpty() && roomTypeId == null) {
             errorMessage = "Loại phòng được chọn không hợp lệ.";
+        } else if (!sucChuaValue.isEmpty() && sucChua == null) {
+            errorMessage = "Sức chứa phải là số nguyên dương.";
+        } else if (!giaToiDaValue.isEmpty() && giaToiDa == null) {
+            errorMessage = "Giá tối đa phải là số không âm hợp lệ.";
         } else if (!checkInValue.isEmpty() || !checkOutValue.isEmpty()) {
             if (checkInValue.isEmpty() || checkOutValue.isEmpty()) {
                 errorMessage = "Vui lòng chọn cả ngày nhận phòng và ngày trả phòng.";
@@ -69,10 +78,7 @@ public class PhongClientServlet extends HttpServlet {
 
         try {
             List<Map<String, Object>> roomTypes = phongDAO.findRoomTypes();
-            List<Map<String, Object>> rooms = phongDAO.searchRooms(checkIn, checkOut, roomTypeId);
-            if (datesValid) {
-                rooms.removeIf(room -> !"Trống".equals(room.get("trangThai")));
-            }
+            List<Map<String, Object>> rooms = phongDAO.searchRooms(checkIn, checkOut, roomTypeId, sucChua, giaToiDa);
             req.setAttribute("roomTypes", roomTypes);
             req.setAttribute("rooms", rooms);
         } catch (SQLException e) {
@@ -82,6 +88,8 @@ public class PhongClientServlet extends HttpServlet {
         req.setAttribute("selectedLoai", roomTypeId);
         req.setAttribute("ngayCheckin", checkInValue);
         req.setAttribute("ngayCheckout", checkOutValue);
+        req.setAttribute("sucChua", sucChua != null ? sucChua : sucChuaValue);
+        req.setAttribute("giaToiDa", giaToiDa != null ? giaToiDaValue : giaToiDaValue);
         req.setAttribute("errorMessage", errorMessage);
         req.setAttribute("datesValid", datesValid);
         req.setAttribute("today", LocalDate.now().toString());
@@ -122,7 +130,7 @@ public class PhongClientServlet extends HttpServlet {
                     } else {
                         Date checkIn = Date.valueOf(checkInDate);
                         Date checkOut = Date.valueOf(checkOutDate);
-                        availableForDates = "Trống".equals(room.get("trangThai"))
+                        availableForDates = !"Bảo trì".equals(room.get("trangThai"))
                                 && phongDAO.searchRooms(checkIn, checkOut,
                                 (Integer) room.get("idLoaiPhong")).stream()
                                 .anyMatch(candidate -> roomId.equals(candidate.get("idPhong")));
@@ -150,6 +158,18 @@ public class PhongClientServlet extends HttpServlet {
         try {
             int parsed = Integer.parseInt(value);
             return parsed > 0 ? parsed : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private BigDecimal parseNonNegativeMoney(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            BigDecimal parsed = new BigDecimal(value.trim());
+            return parsed.compareTo(BigDecimal.ZERO) >= 0 ? parsed : null;
         } catch (NumberFormatException e) {
             return null;
         }

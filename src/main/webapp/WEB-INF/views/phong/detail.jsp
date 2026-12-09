@@ -16,8 +16,9 @@
             <div class="pcx-panel overflow-hidden">
                 <img src="${ctx}/images/<c:out value='${roomImage}'/>"
                      onerror="this.onerror=null;this.src='${ctx}/images/no-image.svg?v=5'"
+                     width="720" height="480"
                      alt="Phòng <c:out value='${room.soPhong}'/>" class="w-100"
-                     style="max-height: 520px; object-fit: cover;">
+                     style="width: 100%; height: auto; max-height: 520px; object-fit: cover;">
                 <div class="p-3 p-md-4">
                     <div class="text-muted small mb-1"><c:out value="${room.tenLoai}"/></div>
                     <h1 class="pcx-section-title mb-3">Phòng <c:out value="${room.soPhong}"/></h1>
@@ -37,28 +38,30 @@
             <div class="pcx-panel p-3 p-md-4 mb-4">
                 <div class="text-muted small">Giá niêm yết mỗi đêm</div>
                 <div class="pcx-price fs-3 mb-3"><fmt:formatNumber value="${room.gia}" pattern="#,###"/>₫</div>
-                <c:if test="${not empty formError}"><div class="alert alert-danger small"><c:out value="${formError}"/></div></c:if>
-                <c:if test="${not empty dateMessage}"><div class="alert alert-warning small"><c:out value="${dateMessage}"/></div></c:if>
-                <c:if test="${availabilityChecked && availableForDates}"><div class="alert alert-success small">Phòng còn trống trong ngày đã chọn.</div></c:if>
-                <c:if test="${availabilityChecked && not availableForDates}"><div class="alert alert-warning small">Phòng đang được sử dụng, bảo trì hoặc đã có người đặt trong khoảng ngày này.</div></c:if>
-                <c:if test="${room.trangThai == 'Bảo trì'}"><div class="alert alert-warning small">Phòng đang bảo trì.</div></c:if>
+                <c:if test="${not empty formError}"><div class="alert alert-danger small" role="alert" aria-live="polite"><c:out value="${formError}"/></div></c:if>
+                <c:if test="${not empty dateMessage}"><div class="alert alert-warning small" role="alert" aria-live="polite"><c:out value="${dateMessage}"/></div></c:if>
+                <c:if test="${availabilityChecked && availableForDates}"><div class="alert alert-success small" role="status" aria-live="polite">Phòng còn trống trong ngày đã chọn.</div></c:if>
+                <c:if test="${availabilityChecked && not availableForDates}"><div class="alert alert-warning small" role="status" aria-live="polite">Phòng đang được sử dụng, bảo trì hoặc đã có người đặt trong khoảng ngày này.</div></c:if>
+                <c:if test="${room.trangThai == 'Bảo trì'}"><div class="alert alert-warning small" role="status" aria-live="polite">Phòng đang bảo trì.</div></c:if>
                 <form action="${ctx}/account/dat-phong" method="post" class="border-top pt-3">
                     <input type="hidden" name="action" value="book">
                     <input type="hidden" name="idPhong" value="${room.idPhong}">
                     <label for="hoTen" class="form-label">Họ tên</label>
-                    <input id="hoTen" name="hoTen" type="text" maxlength="100" class="form-control mb-3" required autocomplete="name">
+                    <input id="hoTen" name="hoTen" type="text" maxlength="100" class="form-control mb-3"
+                           value="<c:out value='${sessionScope.currentUser.hoTen}'/>" required autocomplete="name">
                     <label for="sdt" class="form-label">Số điện thoại</label>
-                    <input id="sdt" name="sdt" type="tel" minlength="9" maxlength="15" pattern="[0-9+(). -]{9,15}" class="form-control mb-3" required autocomplete="tel">
+                    <input id="sdt" name="sdt" type="tel" minlength="9" maxlength="15" pattern="[0-9+(). -]{9,15}"
+                           class="form-control mb-3" placeholder="VD: 0901234567…" required autocomplete="tel">
                     <label for="ngayCheckin" class="form-label">Ngày nhận phòng</label>
                     <input id="ngayCheckin" name="ngayCheckin" type="date" class="form-control mb-3" required min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckin}'/>">
                     <label for="ngayCheckout" class="form-label">Ngày trả phòng</label>
                     <input id="ngayCheckout" name="ngayCheckout" type="date" class="form-control mb-3" required min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckout}'/>">
                     <c:choose>
-                        <c:when test="${not empty sessionScope.currentUser && room.trangThai == 'Trống'}">
+                        <c:when test="${not empty sessionScope.currentUser && room.trangThai != 'Bảo trì'}">
                             <button type="submit" class="btn btn-pcx-primary w-100">Đặt phòng</button>
                         </c:when>
                         <c:when test="${empty sessionScope.currentUser}"><a href="${ctx}/login" class="btn btn-pcx-primary w-100">Đăng nhập để đặt phòng</a></c:when>
-                        <c:otherwise><button type="submit" class="btn btn-pcx-primary w-100" disabled>Phòng hiện không thể đặt</button></c:otherwise>
+                        <c:otherwise><button type="button" class="btn btn-pcx-outline w-100" disabled>Phòng đang bảo trì</button></c:otherwise>
                     </c:choose>
                 </form>
             </div>

@@ -102,6 +102,12 @@ public class HoSoServlet extends HttpServlet {
             return;
         }
 
+        if (isStaffAccount && nv == null) {
+            req.setAttribute("error", "Không tìm thấy hồ sơ nhân viên tương ứng!");
+            showView(req, resp, current, email, null, null);
+            return;
+        }
+
         String oldEmail = current.getEmail() == null ? "" : current.getEmail().trim().toLowerCase();
         if (!email.equals(oldEmail)) {
             current.setEmail(email);
@@ -114,11 +120,6 @@ public class HoSoServlet extends HttpServlet {
 
         int profileResult;
         if (isStaffAccount) {
-            if (nv == null) {
-                req.setAttribute("error", "Không tìm thấy hồ sơ nhân viên tương ứng!");
-                showView(req, resp, current, email, null, null);
-                return;
-            }
             nv.setHoTen(hoTen);
             nv.setSdt(sdt.isEmpty() ? null : sdt);
             profileResult = nhanVienDAO.update(nv);
