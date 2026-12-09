@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 
 import com.homestay.dao.TaiKhoanDAO;
 import com.homestay.util.AuthUtil;
+import com.homestay.util.MailUtil;
 import com.homestay.util.ParamUtil;
 
 import jakarta.servlet.ServletException;
@@ -86,6 +87,7 @@ public class RegisterServlet extends HttpServlet {
         );
 
         if (created > 0) {
+            MailUtil.sendWelcomeEmailAsync(email, hoTen, username);
             String msg = URLEncoder.encode(
                     "Đăng ký tài khoản thành công! Vui lòng đăng nhập.",
                     StandardCharsets.UTF_8);

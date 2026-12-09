@@ -24,6 +24,7 @@ import com.homestay.entity.Phong;
 import com.homestay.entity.TaiKhoan;
 import com.homestay.entity.ThanhToan;
 import com.homestay.util.AuthUtil;
+import com.homestay.util.MailUtil;
 import com.homestay.util.ParamUtil;
 
 import jakarta.servlet.ServletException;
@@ -199,6 +200,23 @@ public class ThanhToanClientServlet extends HttpServlet {
                 .build();
 
         if (thanhToanDAO.create(tt) > 0) {
+            double tongDaTra = daTT + soTien;
+            double conLaiMoi = Math.max(0, hd.getTongTien() - tongDaTra);
+            String trangThaiMoi = conLaiMoi <= 0 ? "Đã thanh toán" : "Thanh toán một phần";
+            Phong phong = phongDAO.findById(dp.getIdPhong());
+            String soPhong = phong != null ? phong.getSoPhong() : ("#" + dp.getIdPhong());
+            MailUtil.sendPaymentReceiptAsync(
+                    currentUser != null ? currentUser.getEmail() : null,
+                    kh.getHoTen(),
+                    hd.getIdHoaDon(),
+                    dp.getIdDatPhong(),
+                    soPhong,
+                    soTien,
+                    phuongThuc,
+                    hd.getTongTien(),
+                    tongDaTra,
+                    conLaiMoi,
+                    trangThaiMoi);
             setFlash(req, "flashSuccess", "Thanh toán thành công! Biên lai đã được cập nhật.");
         } else {
             setFlash(req, "flashError", "Thanh toán thất bại, vui lòng thử lại!");

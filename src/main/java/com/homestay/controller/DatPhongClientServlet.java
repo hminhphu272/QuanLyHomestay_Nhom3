@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 
 import com.homestay.dao.DatPhongDAO;
 import com.homestay.dao.KhachHangDAO;
@@ -14,6 +16,7 @@ import com.homestay.dao.PhongClientDAO;
 import com.homestay.entity.KhachHang;
 import com.homestay.entity.TaiKhoan;
 import com.homestay.util.AuthUtil;
+import com.homestay.util.MailUtil;
 import com.homestay.util.ParamUtil;
 
 import jakarta.servlet.ServletException;
@@ -53,6 +56,11 @@ public class DatPhongClientServlet extends HttpServlet {
                 showHistory(req, resp, "Không thể hủy đơn: đơn không thuộc tài khoản của bạn hoặc đã được xử lý.");
                 return;
             }
+            TaiKhoan user = AuthUtil.getUser(req);
+            MailUtil.sendBookingCancellationAsync(
+                    user != null ? user.getEmail() : null,
+                    khachHang.getHoTen(),
+                    idDatPhong);
             req.getSession().setAttribute("flash", "Hủy đặt phòng thành công.");
             resp.sendRedirect(req.getContextPath() + "/account/dat-phong");
             return;
@@ -80,10 +88,13 @@ public class DatPhongClientServlet extends HttpServlet {
             }
 
             try {
-                boolean available = phongDAO.searchRooms(Date.valueOf(checkIn), Date.valueOf(checkOut), null)
-                        .stream().anyMatch(room -> idPhong.equals(room.get("idPhong"))
-                                && !"Bảo trì".equals(room.get("trangThai")));
-                if (!available) {
+                Map<String, Object> matchedRoom = phongDAO.searchRooms(Date.valueOf(checkIn), Date.valueOf(checkOut), null)
+                        .stream()
+                        .filter(room -> idPhong.equals(room.get("idPhong"))
+                                && !"Bảo trì".equals(room.get("trangThai")))
+                        .findFirst()
+                        .orElse(null);
+                if (matchedRoom == null) {
                     showHistory(req, resp, "Phòng không còn trống trong khoảng ngày đã chọn.");
                     return;
                 }
@@ -93,6 +104,19 @@ public class DatPhongClientServlet extends HttpServlet {
                     showHistory(req, resp, "Đặt phòng thất bại. Vui lòng thử lại.");
                     return;
                 }
+                TaiKhoan user = AuthUtil.getUser(req);
+                long nights = Math.max(1L, ChronoUnit.DAYS.between(checkIn, checkOut));
+                Object giaObj = matchedRoom.get("gia");
+                double gia = (giaObj instanceof Number) ? ((Number) giaObj).doubleValue() : 0.0;
+                MailUtil.sendBookingConfirmationAsync(
+                        user != null ? user.getEmail() : null,
+                        khachHang.getHoTen(),
+                        idDatPhong,
+                        String.valueOf(matchedRoom.get("soPhong")),
+                        matchedRoom.get("tenLoai") != null ? String.valueOf(matchedRoom.get("tenLoai")) : "",
+                        checkIn,
+                        checkOut,
+                        nights * gia);
                 req.getSession().setAttribute("flash", "Đặt phòng thành công. Mã đơn: #" + idDatPhong + ".");
                 resp.sendRedirect(req.getContextPath() + "/account/dat-phong");
             } catch (Exception e) {

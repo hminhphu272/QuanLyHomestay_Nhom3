@@ -40,7 +40,10 @@
                                    placeholder="Nhập email hoặc tên đăng nhập" required>
                         </div>
                         <div class="mb-4">
-                            <label for="passwordInput" class="form-label fw-medium small text-muted">Mật khẩu</label>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="passwordInput" class="form-label fw-medium small text-muted mb-0">Mật khẩu</label>
+                                <a href="${ctx}/forgot-password" class="luna-link small">Quên mật khẩu?</a>
+                            </div>
                             <div class="input-group">
                                 <input id="passwordInput" type="password" name="password" class="form-control"
                                        autocomplete="current-password" placeholder="Nhập mật khẩu" required>
