@@ -219,6 +219,12 @@ public class TaiKhoanServlet extends HttpServlet {
                 kh.setHoTen(hoTen);
                 kh.setSdt(sdt.isEmpty() ? null : sdt);
                 khachHangDAO.update(kh);
+            } else if (kh == null) {
+                khachHangDAO.create(KhachHang.builder()
+                        .hoTen(hoTen.isEmpty() ? existing.getUsername() : hoTen)
+                        .sdt(sdt.isEmpty() ? null : sdt)
+                        .idTaiKhoan(existing.getIdTaiKhoan())
+                        .build());
             }
         }
 

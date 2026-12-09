@@ -31,7 +31,7 @@
     <div class="pcx-filter-box p-3 mb-4">
         <div class="row g-3 align-items-end">
             <div class="col-lg-8">
-                <form method="get" action="${pageContext.request.contextPath}/staff/hoa-don" class="row g-2 align-items-end">
+                <form method="get" action="${ctx}/staff/hoa-don" class="row g-2 align-items-end">
                     <div class="col-md-5">
                         <label for="hdKeyword" class="form-label small fw-semibold mb-1">Tìm kiếm</label>
                         <input id="hdKeyword" type="text" name="keyword" value="<c:out value='${keyword}'/>"
@@ -48,8 +48,8 @@
                         </select>
                     </div>
                     <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-pcx-primary flex-grow-1"><i class="bi bi-search me-1" aria-hidden="true"></i>Lọc</button>
-                        <a href="${pageContext.request.contextPath}/staff/hoa-don" class="btn btn-pcx-outline" aria-label="Làm mới bộ lọc" title="Làm mới">
+                        <button type="submit" class="btn btn-pcx-primary flex-grow-1 text-nowrap"><i class="bi bi-search me-1" aria-hidden="true"></i>Lọc</button>
+                        <a href="${ctx}/staff/hoa-don" class="btn btn-pcx-outline d-inline-flex align-items-center justify-content-center" style="min-width: 44px; min-height: 44px;" aria-label="Làm mới bộ lọc" title="Làm mới">
                             <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                         </a>
                     </div>
@@ -57,7 +57,7 @@
             </div>
 
             <div class="col-lg-4">
-                <form method="post" action="${pageContext.request.contextPath}/staff/hoa-don" class="d-flex gap-2 align-items-end">
+                <form method="post" action="${ctx}/staff/hoa-don" class="d-flex gap-2 align-items-end">
                     <input type="hidden" name="action" value="create" />
                     <div class="flex-grow-1">
                         <label for="hdDatPhong" class="form-label small fw-semibold mb-1">Lập hóa đơn cho đơn chưa có HĐ</label>
@@ -80,7 +80,7 @@
     <div class="pcx-panel p-3 p-md-4 mb-4">
         <div class="table-responsive">
             <table class="table pcx-table align-middle mb-0">
-                <thead>
+                <thead class="text-nowrap">
                     <tr>
                         <th>Mã HĐ</th>
                         <th>Ngày lập</th>
@@ -187,10 +187,10 @@
                 <div class="d-flex gap-2">
                     <!-- Tính lại tổng tiền nếu vừa thêm dịch vụ -->
                     <c:if test="${detailHD.trangThai != 'Đã thanh toán' && detailHD.trangThai != 'Đã hủy'}">
-                        <form method="post" action="${pageContext.request.contextPath}/staff/hoa-don" class="d-inline">
+                        <form method="post" action="${ctx}/staff/hoa-don" class="d-inline">
                             <input type="hidden" name="action" value="create" />
                             <input type="hidden" name="idDatPhong" value="${detailDP.idDatPhong}" />
-                            <button type="submit" class="btn btn-sm btn-pcx-outline">
+                            <button type="submit" class="btn btn-sm btn-pcx-outline text-nowrap">
                                 <i class="bi bi-calculator me-1" aria-hidden="true"></i>Tính lại tổng tiền
                             </button>
                         </form>
@@ -198,11 +198,11 @@
 
                     <!-- CHỈ ADMIN ĐƯỢC HỦY HÓA ĐƠN -->
                     <c:if test="${isAdmin && detailHD.trangThai != 'Đã thanh toán' && detailHD.trangThai != 'Đã hủy'}">
-                        <form method="post" action="${pageContext.request.contextPath}/staff/hoa-don" class="d-inline"
+                        <form method="post" action="${ctx}/staff/hoa-don" class="d-inline"
                               onsubmit="return confirm('Xác nhận hủy hóa đơn #${detailHD.idHoaDon}?');">
                             <input type="hidden" name="action" value="cancel" />
                             <input type="hidden" name="idHoaDon" value="${detailHD.idHoaDon}" />
-                            <button type="submit" class="btn btn-sm btn-danger">
+                            <button type="submit" class="btn btn-sm btn-danger text-nowrap">
                                 <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Hủy hóa đơn (Admin)
                             </button>
                         </form>
@@ -246,7 +246,7 @@
                                 </tr>
                                 <c:forEach var="ct" items="${listDichVu}">
                                     <tr class="${ct.trangThai == 'Đã hủy' ? 'text-decoration-line-through text-muted' : ''}">
-                                        <td><c:out value="${mapDichVu[ct.idDichVu].tenDichVu}"/> <span class="badge bg-light text-dark"><c:out value="${ct.trangThai}"/></span></td>
+                                        <td><c:out value="${mapDichVu[ct.idDichVu].tenDichVu}"/> <span class="pcx-badge pcx-badge-neutral"><c:out value="${ct.trangThai}"/></span></td>
                                         <td class="text-center luna-tabular">${ct.soLuong}</td>
                                         <td class="text-end luna-tabular"><fmt:formatNumber value="${ct.donGia}" pattern="#,##0"/> đ</td>
                                         <td class="text-end luna-tabular"><fmt:formatNumber value="${ct.thanhTien}" pattern="#,##0"/> đ</td>
@@ -307,7 +307,7 @@
                     </div>
 
                     <c:if test="${conLai > 0 && detailHD.trangThai != 'Đã hủy'}">
-                        <form method="post" action="${pageContext.request.contextPath}/staff/hoa-don" class="border rounded p-3">
+                        <form method="post" action="${ctx}/staff/hoa-don" class="border rounded p-3">
                             <h3 class="h6 fw-semibold mb-3"><i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Thu tiền tại quầy</h3>
                             <input type="hidden" name="action" value="pay" />
                             <input type="hidden" name="idHoaDon" value="${detailHD.idHoaDon}" />

@@ -195,7 +195,7 @@
                         <div class="col">
                             <div class="pcx-card h-100 d-flex flex-column">
                                 <div class="pcx-card-img-wrap">
-                                    <img src="${ctx}/images/${roomImg}"
+                                    <img src="${ctx}/images/<c:out value='${roomImg}'/>"
                                          onerror="this.onerror=null;this.src='${ctx}/images/no-image.svg?v=5'"
                                          width="400" height="260" loading="lazy"
                                          class="pcx-card-img" alt="Phòng <c:out value='${p.soPhong}'/>">
@@ -211,7 +211,7 @@
                                     <h3 class="pcx-card-title mb-2">Phòng <c:out value="${p.soPhong}"/></h3>
 
                                     <div class="d-flex flex-wrap gap-1 mb-2">
-                                        <span class="pcx-spec-chip">
+                                        <span class="pcx-spec-chip luna-tabular">
                                             <i class="bi bi-people" aria-hidden="true"></i> ${lp.sucChua} khách
                                         </span>
                                     </div>

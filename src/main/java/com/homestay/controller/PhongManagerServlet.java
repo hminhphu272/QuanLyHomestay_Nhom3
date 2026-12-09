@@ -310,9 +310,15 @@ public class PhongManagerServlet extends HttpServlet {
         return null;
     }
 
-    /** Phòng đang có khách đã nhận phòng thì không được chuyển sang Trống / Bảo trì (phải Check-out trước) */
+    /** Phòng đang có khách không được đổi sang Trống/Bảo trì; đồng thời không cho đổi tay sang Đang ở khi chưa Check-in */
     private String checkStatusChange(Phong current, String newStatus) {
-        if (newStatus.equals(current.getTrangThai()) || TT_DANG_O.equals(newStatus)) {
+        if (newStatus.equals(current.getTrangThai())) {
+            return null;
+        }
+        if (TT_DANG_O.equals(newStatus)) {
+            if (!dao.hasCheckedInBooking(current.getIdPhong())) {
+                return "Trạng thái Đang ở do Lễ tân Check-in quyết định, không thể đổi thủ công!";
+            }
             return null;
         }
         if (dao.hasCheckedInBooking(current.getIdPhong())) {

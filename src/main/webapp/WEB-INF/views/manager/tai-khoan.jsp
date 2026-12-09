@@ -54,12 +54,12 @@
             <div class="col-md-3">
                 <label for="filterKeyword" class="form-label small fw-medium text-muted mb-1">Tên nhân viên / Tài khoản</label>
                 <input id="filterKeyword" type="text" name="keyword" value="<c:out value='${keyword}'/>"
-                       class="form-control" autocomplete="off" placeholder="VD: Trần Lễ Tân, nv01…">
+                       class="form-control" autocomplete="off" placeholder="Tên hoặc tài khoản">
             </div>
             <div class="col-md-3">
                 <label for="filterEmail" class="form-label small fw-medium text-muted mb-1">Email</label>
                 <input id="filterEmail" type="text" name="email" value="<c:out value='${emailFilter}'/>"
-                       class="form-control" spellcheck="false" autocomplete="off" placeholder="VD: @lunahomestay.vn…">
+                       class="form-control" spellcheck="false" autocomplete="off" placeholder="Tìm theo email">
             </div>
             <div class="col-md-2">
                 <label for="filterVaiTro" class="form-label small fw-medium text-muted mb-1">Vai trò</label>
@@ -80,11 +80,11 @@
                     <option value="Bị khóa" ${trangThaiFilter == 'Bị khóa' ? 'selected' : ''}>Bị khóa</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-pcx flex-grow-1 luna-nowrap">
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-pcx px-2 flex-grow-1 luna-nowrap" style="min-height: 42px;" aria-label="Tìm kiếm tài khoản">
                     <i class="bi bi-search me-1" aria-hidden="true"></i>Tìm
                 </button>
-                <a href="${base}" class="btn btn-pcx-outline" style="min-width: 44px; min-height: 44px;"
+                <a href="${base}" class="btn btn-pcx-outline px-2 d-inline-flex align-items-center justify-content-center" style="min-width: 42px; min-height: 42px;"
                    aria-label="Đặt lại bộ lọc" title="Đặt lại bộ lọc">
                     <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                 </a>
@@ -122,7 +122,7 @@
                             <input id="username" name="username" value="<c:out value='${form.username}'/>"
                                    class="form-control ${isEdit ? 'luna-readonly-input' : ''}"
                                    maxlength="50" spellcheck="false" autocomplete="off"
-                                   placeholder="VD: nv03…" ${isEdit ? 'readonly' : 'required'}>
+                                   placeholder="Nhập tên đăng nhập" ${isEdit ? 'readonly' : 'required'}>
                         </div>
 
                         <c:choose>
@@ -146,7 +146,7 @@
                             <label for="email" class="form-label small fw-medium text-muted">Email <span class="text-danger">*</span></label>
                             <input id="email" name="email" type="email" value="<c:out value='${form.email}'/>"
                                    class="form-control" maxlength="100" spellcheck="false" autocomplete="off"
-                                   placeholder="VD: ten@lunahomestay.vn…" required>
+                                   placeholder="Nhập địa chỉ email" required>
                         </div>
 
                         <div class="mb-3">
@@ -165,7 +165,7 @@
                             <label for="hoTen" class="form-label small fw-medium text-muted">Họ và tên <span class="text-danger">*</span></label>
                             <input id="hoTen" name="hoTen" value="<c:out value='${hoTenForm}'/>"
                                    class="form-control" maxlength="100" autocomplete="off"
-                                   placeholder="VD: Nguyễn Văn An…" required>
+                                   placeholder="Nhập họ và tên" required>
                         </div>
 
                         <div class="row">
@@ -173,29 +173,29 @@
                                 <label for="sdt" class="form-label small fw-medium text-muted">Số điện thoại</label>
                                 <input id="sdt" name="sdt" type="tel" inputmode="tel" value="<c:out value='${sdtForm}'/>"
                                        class="form-control luna-tabular" maxlength="15" autocomplete="off"
-                                       placeholder="VD: 0901234567">
+                                       placeholder="Nhập số điện thoại">
                             </div>
                             <div class="col-6 mb-4">
                                 <label for="chucVu" class="form-label small fw-medium text-muted">Chức vụ</label>
                                 <input id="chucVu" name="chucVu" value="<c:out value='${chucVuForm}'/>"
                                        class="form-control" maxlength="50" autocomplete="off"
-                                       placeholder="VD: Lễ tân…">
+                                       placeholder="Nhập chức vụ">
                             </div>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">
                             <c:choose>
                                 <c:when test="${not isEdit}">
-                                    <button type="submit" formaction="${base}/create" class="btn btn-pcx">
+                                    <button type="submit" formaction="${base}/create" class="btn btn-pcx text-nowrap">
                                         <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tạo tài khoản
                                     </button>
-                                    <a href="${base}" class="btn btn-pcx-outline ms-auto">Nhập mới</a>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto text-nowrap">Nhập mới</a>
                                 </c:when>
                                 <c:otherwise>
-                                    <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary">
+                                    <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary text-nowrap">
                                         <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu thay đổi
                                     </button>
-                                    <a href="${base}" class="btn btn-pcx-outline ms-auto">Hủy / Thêm mới</a>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto text-nowrap">Hủy / Thêm mới</a>
                                 </c:otherwise>
                             </c:choose>
                         </div>

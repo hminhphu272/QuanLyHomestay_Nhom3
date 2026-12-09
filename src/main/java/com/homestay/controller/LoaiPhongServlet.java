@@ -115,8 +115,17 @@ public class LoaiPhongServlet extends HttpServlet {
         if (f.getTenLoai().isEmpty()) return "Tên loại phòng không được để trống!";
         if (f.getTenLoai().length() > 100) return "Tên loại phòng tối đa 100 ký tự!";
         if (f.getGia() == null) return "Giá phải là số và không được âm!";
+        if (f.getGia() != Math.floor(f.getGia())) return "Đơn giá phải là số nguyên (đơn vị đồng)!";
+        if (f.getGia() > 100_000_000d) return "Đơn giá tối đa 100.000.000₫!";
         if (f.getSucChua() == null) return "Sức chứa phải là số nguyên lớn hơn 0!";
         if (f.getMoTa().length() > 500) return "Mô tả tối đa 500 ký tự!";
+        for (LoaiPhong lp : dao.findAll()) {
+            boolean sameName = lp.getTenLoai().equalsIgnoreCase(f.getTenLoai());
+            boolean sameRecord = f.getIdLoaiPhong() != null && f.getIdLoaiPhong().equals(lp.getIdLoaiPhong());
+            if (sameName && !sameRecord) {
+                return "Tên loại phòng \"" + f.getTenLoai() + "\" đã tồn tại!";
+            }
+        }
         return null;
     }
 

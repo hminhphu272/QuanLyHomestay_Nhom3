@@ -11,8 +11,8 @@
   <div class="pcx-panel p-3 p-md-4">
     <form method="post" action="${ctx}/staff/dat-phong" class="row g-3">
       <div class="col-md-6"><label class="form-label" for="hoTen">Tên khách</label><input class="form-control" id="hoTen" name="hoTen" maxlength="100" autocomplete="off" required value="<c:out value='${param.hoTen}'/>"/></div>
-      <div class="col-md-6"><label class="form-label" for="sdt">Số điện thoại</label><input class="form-control luna-tabular" id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="off" pattern="[0-9+(). -]{9,15}" required value="<c:out value='${param.sdt}'/>"/></div>
-      <div class="col-md-6"><label class="form-label" for="cccd">CCCD</label><input class="form-control luna-tabular" id="cccd" name="cccd" inputmode="numeric" autocomplete="off" pattern="[0-9]{9,20}" required value="<c:out value='${param.cccd}'/>"/></div>
+      <div class="col-md-6"><label class="form-label" for="sdt">Số điện thoại</label><input class="form-control luna-tabular" id="sdt" name="sdt" type="tel" inputmode="tel" autocomplete="off" pattern="[0-9+(). -]{9,15}" title="Gồm 9–15 chữ số" placeholder="Nhập số điện thoại" required value="<c:out value='${param.sdt}'/>"/></div>
+      <div class="col-md-6"><label class="form-label" for="cccd">CCCD</label><input class="form-control luna-tabular" id="cccd" name="cccd" inputmode="numeric" autocomplete="off" pattern="[0-9]{9,20}" title="Gồm 9–20 chữ số" placeholder="Nhập số CCCD / CMND" required value="<c:out value='${param.cccd}'/>"/></div>
       <div class="col-md-6"><label class="form-label" for="idPhong">Phòng</label><select class="form-select" id="idPhong" name="idPhong" required><option value="">Chọn phòng</option><c:forEach var="room" items="${rooms}"><c:if test="${room.trangThai != 'Bảo trì'}"><option value="${room.idPhong}" ${param.idPhong == room.idPhong ? 'selected' : ''}>Phòng <c:out value="${room.soPhong}"/> (<c:out value="${room.trangThai}"/>)</option></c:if></c:forEach></select></div>
       <div class="col-md-6"><label class="form-label" for="ngayCheckin">Ngày nhận</label><input class="form-control" id="ngayCheckin" name="ngayCheckin" type="date" min="<c:out value='${today}'/>" required value="<c:out value='${param.ngayCheckin}'/>"/></div>
       <div class="col-md-6"><label class="form-label" for="ngayCheckout">Ngày trả</label><input class="form-control" id="ngayCheckout" name="ngayCheckout" type="date" min="<c:out value='${today}'/>" required value="<c:out value='${param.ngayCheckout}'/>"/></div>
@@ -21,7 +21,7 @@
   </div>
   <div class="d-flex justify-content-between align-items-center mt-5 mb-3"><h2 class="h4 fw-semibold mb-0">Danh sách đơn đặt phòng</h2><span class="pcx-badge pcx-badge-neutral luna-tabular">${empty bookings ? 0 : bookings.size()} đơn</span></div>
   <div class="pcx-panel overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle mb-0 pcx-table">
-    <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Phòng</th><th>Thời gian</th><th>Hình thức</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+    <thead class="text-nowrap"><tr><th>Mã đơn</th><th>Khách hàng</th><th>Phòng</th><th>Thời gian</th><th>Hình thức</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
     <c:forEach var="b" items="${bookings}"><tr>
       <td class="luna-tabular fw-semibold">#<c:out value="${b.idDatPhong}"/></td>
       <td><div class="fw-semibold"><c:out value="${b.hoTen}"/></div><div class="small text-muted luna-tabular"><c:out value="${b.sdt}"/> · CCCD <c:out value="${b.cccd}"/></div></td>

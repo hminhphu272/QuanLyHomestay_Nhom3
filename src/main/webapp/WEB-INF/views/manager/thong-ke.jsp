@@ -22,17 +22,17 @@
 
     <!-- BỘ LỌC KHOẢNG NGÀY -->
     <div class="pcx-filter-box p-3 mb-4">
-        <form method="get" action="${pageContext.request.contextPath}/manager/thong-ke" class="row g-3 align-items-end">
+        <form method="get" action="${ctx}/manager/thong-ke" class="row g-3 align-items-end">
             <div class="col-sm-4 col-md-3">
                 <label for="tkTuNgay" class="form-label small fw-semibold mb-1">Từ ngày</label>
-                <input id="tkTuNgay" type="date" name="tuNgay" value="${tuNgay}" class="form-control" required />
+                <input id="tkTuNgay" type="date" name="tuNgay" value="<c:out value='${tuNgay}'/>" class="form-control" required />
             </div>
             <div class="col-sm-4 col-md-3">
                 <label for="tkDenNgay" class="form-label small fw-semibold mb-1">Đến ngày</label>
-                <input id="tkDenNgay" type="date" name="denNgay" value="${denNgay}" class="form-control" required />
+                <input id="tkDenNgay" type="date" name="denNgay" value="<c:out value='${denNgay}'/>" class="form-control" required />
             </div>
             <div class="col-sm-4 col-md-3">
-                <button type="submit" class="btn btn-pcx-primary"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Xem thống kê</button>
+                <button type="submit" class="btn btn-pcx-primary text-nowrap"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Xem thống kê</button>
             </div>
         </form>
     </div>
@@ -42,7 +42,7 @@
         <div class="col-sm-6 col-lg-3">
             <div class="pcx-stat-card p-3">
                 <div class="text-muted small">Tổng doanh thu trong kỳ</div>
-                <div class="h4 fw-bold luna-tabular mt-1 mb-0" style="color: #B85A32;">
+                <div class="h4 fw-bold luna-tabular mt-1 mb-0" style="color: var(--pcx-accent);">
                     <fmt:formatNumber value="${tongDoanhThu}" pattern="#,##0"/> đ
                 </div>
             </div>
@@ -79,7 +79,7 @@
                         </div>
                         <div class="table-responsive mt-4">
                             <table class="table table-sm pcx-table small mb-0">
-                                <thead>
+                                <thead class="text-nowrap">
                                     <tr>
                                         <th>Ngày thanh toán</th>
                                         <th class="text-center">Số giao dịch</th>
@@ -89,9 +89,9 @@
                                 <tbody>
                                     <c:forEach var="r" items="${revenueList}">
                                         <tr>
-                                            <td class="luna-tabular"><fmt:formatDate value="${r[0]}" pattern="dd/MM/yyyy"/></td>
+                                            <td class="luna-tabular text-nowrap"><fmt:formatDate value="${r[0]}" pattern="dd/MM/yyyy"/></td>
                                             <td class="text-center luna-tabular">${r[1]}</td>
-                                            <td class="text-end luna-tabular fw-semibold"><fmt:formatNumber value="${r[2]}" pattern="#,##0"/> đ</td>
+                                            <td class="text-end luna-tabular fw-semibold text-nowrap"><fmt:formatNumber value="${r[2]}" pattern="#,##0"/> đ</td>
                                         </tr>
                                     </c:forEach>
                                 </tbody>
@@ -111,7 +111,7 @@
                 <h2 class="h5 fw-semibold mb-3">Top 5 phòng đặt nhiều nhất</h2>
                 <div class="table-responsive">
                     <table class="table pcx-table align-middle mb-0">
-                        <thead>
+                        <thead class="text-nowrap">
                             <tr>
                                 <th>#</th>
                                 <th>Phòng</th>
@@ -127,10 +127,10 @@
                                         <div class="fw-semibold"><c:out value="${room[1]}"/></div>
                                         <small class="text-muted"><c:out value="${room[2]}"/></small>
                                     </td>
-                                    <td class="text-center">
+                                    <td class="text-center text-nowrap">
                                         <span class="pcx-badge pcx-badge-info luna-tabular">${room[4]} lượt</span>
                                     </td>
-                                    <td class="text-end luna-tabular fw-semibold">
+                                    <td class="text-end luna-tabular fw-semibold text-nowrap">
                                         <fmt:formatNumber value="${room[5]}" pattern="#,##0"/> đ
                                     </td>
                                 </tr>

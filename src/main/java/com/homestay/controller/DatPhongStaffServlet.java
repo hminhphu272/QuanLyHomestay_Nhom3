@@ -8,6 +8,7 @@ import java.util.List;
 import com.homestay.dao.DatPhongDAO;
 import com.homestay.dao.NhanVienDAO;
 import com.homestay.dao.PhongDAO;
+import com.homestay.entity.DatPhong;
 import com.homestay.entity.NhanVien;
 import com.homestay.entity.Phong;
 import com.homestay.entity.TaiKhoan;
@@ -44,6 +45,16 @@ public class DatPhongStaffServlet extends HttpServlet {
             Integer bookingId = ParamUtil.getInteger(req, "idDatPhong");
             TaiKhoan staffUser = AuthUtil.getUser(req);
             NhanVien staff = staffUser == null ? null : nhanVienDAO.findByTaiKhoan(staffUser.getIdTaiKhoan());
+            if ("checkIn".equals(action) && bookingId != null) {
+                DatPhong dp = datPhongDAO.findById(bookingId);
+                Phong room = (dp != null) ? phongDAO.findById(dp.getIdPhong()) : null;
+                if (room != null && ("Đang ở".equals(room.getTrangThai()) || "Bảo trì".equals(room.getTrangThai()))) {
+                    req.getSession().setAttribute("flash",
+                            "Không thể Check-in: phòng " + room.getSoPhong() + " hiện đang ở trạng thái " + room.getTrangThai() + ".");
+                    resp.sendRedirect(req.getContextPath() + "/staff/dat-phong");
+                    return;
+                }
+            }
             int changed = 0;
             if (bookingId != null && staff != null) {
                 changed = "checkIn".equals(action)

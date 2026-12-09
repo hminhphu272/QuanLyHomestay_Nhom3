@@ -69,7 +69,7 @@
                                         <div class="pcx-stat-icon mx-auto mb-3">
                                             <i class="bi bi-star" aria-hidden="true"></i>
                                         </div>
-                                        <h3 class="h6 fw-semibold mb-1">Chưa có đơn cần đánh giá</h3>
+                                        <h2 class="h6 fw-semibold mb-1">Chưa có đơn cần đánh giá</h2>
                                         <p class="text-muted small mb-3">
                                             Bạn chỉ có thể đánh giá các đơn ở trạng thái <strong>Đã trả phòng</strong> và mỗi đơn được đánh giá 1 lần duy nhất.
                                         </p>
@@ -242,6 +242,7 @@
     var form = reviewBtn ? reviewBtn.closest('form') : null;
     if (form && reviewBtn) {
         form.addEventListener('submit', function() {
+            if (!form.checkValidity()) return;
             reviewBtn.disabled = true;
             reviewBtn.textContent = 'Đang gửi…';
         });

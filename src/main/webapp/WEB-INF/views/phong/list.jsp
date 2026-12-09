@@ -7,18 +7,18 @@
 
 <section class="container py-4 py-lg-5">
     <div class="mb-4">
-        <p class="text-uppercase small fw-semibold text-muted mb-1">LUNA Homestay</p>
+        <p class="text-uppercase small fw-semibold text-muted mb-1"><span translate="no">LUNA Homestay</span></p>
         <h1 class="pcx-section-title mb-2">Tìm phòng nghỉ phù hợp</h1>
-        <p class="text-muted mb-0">Chọn ngày lưu trú và hạng phòng để xem những phòng còn trống.</p>
+        <p class="text-muted mb-0">Chọn ngày lưu trú, hạng phòng, sức chứa và mức giá để xem những phòng còn trống.</p>
     </div>
 
     <c:if test="${not empty errorMessage}">
-        <div class="alert alert-warning" role="alert"><c:out value="${errorMessage}"/></div>
+        <div class="alert alert-warning" role="alert" aria-live="polite"><c:out value="${errorMessage}"/></div>
     </c:if>
 
     <form action="${ctx}/phong" method="get" class="pcx-panel p-3 p-md-4 mb-4">
         <div class="row g-3 align-items-end">
-            <div class="col-md-4 col-lg-3">
+            <div class="col-md-4 col-lg-2">
                 <label for="loai" class="form-label small fw-medium text-muted">Hạng phòng</label>
                 <select id="loai" name="loai" class="form-select">
                     <option value="">Tất cả hạng phòng</option>
@@ -43,19 +43,19 @@
                 <label for="sucChua" class="form-label small fw-medium text-muted">Số khách tối thiểu</label>
                 <input id="sucChua" name="sucChua" type="number" min="1" max="20" inputmode="numeric"
                        class="form-control luna-tabular" autocomplete="off"
-                       placeholder="VD: 2…" value="<c:out value='${sucChua}'/>">
+                       placeholder="Số khách" value="<c:out value='${sucChua}'/>">
             </div>
             <div class="col-6 col-md-4 col-lg-2">
                 <label for="giaToiDa" class="form-label small fw-medium text-muted">Giá tối đa (₫)</label>
                 <input id="giaToiDa" name="giaToiDa" type="number" min="0" step="50000" inputmode="numeric"
                        class="form-control luna-tabular" autocomplete="off"
-                       placeholder="VD: 1200000…" value="<c:out value='${giaToiDa}'/>">
+                       placeholder="Giá tối đa" value="<c:out value='${giaToiDa}'/>">
             </div>
-            <div class="col-md-4 col-lg-1 d-flex gap-1">
-                <button type="submit" class="btn btn-pcx-primary px-2 flex-grow-1 text-nowrap" aria-label="Tìm phòng" title="Tìm phòng">
-                    <i class="bi bi-search" aria-hidden="true"></i>
+            <div class="col-md-4 col-lg-2 d-flex gap-2">
+                <button type="submit" class="btn btn-pcx-primary px-3 flex-grow-1 text-nowrap" style="min-height: 44px;" aria-label="Tìm phòng" title="Tìm phòng">
+                    <i class="bi bi-search me-1" aria-hidden="true"></i>Tìm
                 </button>
-                <a href="${ctx}/phong" class="btn btn-pcx-outline px-2 text-nowrap" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
+                <a href="${ctx}/phong" class="btn btn-pcx-outline px-2 text-nowrap d-inline-flex align-items-center justify-content-center" style="min-width: 44px; min-height: 44px;" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
                     <i class="bi bi-x-lg" aria-hidden="true"></i>
                 </a>
             </div>
@@ -97,7 +97,7 @@
                                         <span class="pcx-status-badge pcx-status-available">Có thể đặt</span>
                                     </c:when>
                                     <c:otherwise>
-                                        <span class="pcx-status-badge ${room.trangThai == 'Trống' ? 'pcx-status-available' : 'pcx-status-busy'}">
+                                        <span class="pcx-status-badge ${room.trangThai == 'Trống' ? 'pcx-status-available' : (room.trangThai == 'Đang ở' ? 'pcx-status-busy' : 'pcx-status-maint')}">
                                             <c:out value="${room.trangThai}"/>
                                         </span>
                                     </c:otherwise>
@@ -107,7 +107,7 @@
                                 <div class="text-muted small mb-1"><c:out value="${room.tenLoai}"/></div>
                                 <h3 class="pcx-card-title mb-2">Phòng <c:out value="${room.soPhong}"/></h3>
                                 <div class="d-flex flex-wrap gap-2 mb-3">
-                                    <span class="pcx-spec-chip"><i class="bi bi-people" aria-hidden="true"></i> ${room.sucChua} khách</span>
+                                    <span class="pcx-spec-chip luna-tabular"><i class="bi bi-people" aria-hidden="true"></i> ${room.sucChua} khách</span>
                                 </div>
                                 <c:if test="${not empty room.moTa}">
                                     <p class="text-muted small mb-3"><c:out value="${room.moTa}"/></p>
@@ -118,7 +118,7 @@
                                         <div class="pcx-price"><fmt:formatNumber value="${room.gia}" pattern="#,###"/>₫</div>
                                     </div>
                                     <div class="d-flex gap-2 flex-wrap justify-content-end">
-                                        <a href="<c:out value='${detailUrl}'/>" class="btn btn-pcx-outline">Xem chi tiết</a>
+                                        <a href="<c:out value='${detailUrl}'/>" class="btn btn-pcx-outline text-nowrap">Xem chi tiết</a>
                                         <c:if test="${datesValid && room.trangThai != 'Bảo trì'}">
                                             <c:choose>
                                                 <c:when test="${not empty sessionScope.currentUser}">
@@ -127,11 +127,11 @@
                                                         <input type="hidden" name="idPhong" value="${room.idPhong}">
                                                         <input type="hidden" name="ngayCheckin" value="<c:out value='${ngayCheckin}'/>">
                                                         <input type="hidden" name="ngayCheckout" value="<c:out value='${ngayCheckout}'/>">
-                                                        <button type="submit" class="btn btn-pcx-primary">Đặt phòng</button>
+                                                        <button type="submit" class="btn btn-pcx-primary text-nowrap">Đặt phòng</button>
                                                     </form>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <a href="${ctx}/login" class="btn btn-pcx-primary">Đăng nhập để đặt</a>
+                                                    <a href="${ctx}/login" class="btn btn-pcx-primary text-nowrap">Đăng nhập để đặt</a>
                                                 </c:otherwise>
                                             </c:choose>
                                         </c:if>

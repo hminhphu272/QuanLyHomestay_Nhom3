@@ -59,7 +59,7 @@
                             <input id="soPhong" name="soPhong" value="<c:out value='${form.soPhong}'/>"
                                    class="form-control luna-tabular" maxlength="20" autocomplete="off" spellcheck="false"
                                    pattern="[A-Za-z0-9\-]+" title="Chỉ gồm chữ cái, chữ số và dấu gạch ngang"
-                                   placeholder="VD: P101…" required>
+                                   placeholder="Nhập số phòng" required>
                         </div>
 
                         <div class="mb-3">
@@ -139,10 +139,10 @@
         <div class="col-lg-8">
             <div class="pcx-filter-box mb-3">
                 <form method="get" action="${base}" class="row g-2 align-items-end">
-                    <div class="col-sm-6 col-md-4">
+                    <div class="col-sm-6 col-md-3">
                         <label for="fKeyword" class="form-label small fw-medium text-muted mb-1">Số phòng</label>
                         <input id="fKeyword" name="keyword" value="<c:out value='${keyword}'/>"
-                               class="form-control" autocomplete="off" spellcheck="false" placeholder="VD: P1…">
+                               class="form-control" autocomplete="off" spellcheck="false" placeholder="Tìm theo số phòng">
                     </div>
                     <div class="col-sm-6 col-md-3">
                         <label for="fLoai" class="form-label small fw-medium text-muted mb-1">Loại phòng</label>
@@ -164,11 +164,11 @@
                             <option value="Bảo trì" ${selectedTt == 'Bảo trì' ? 'selected' : ''}>Bảo trì</option>
                         </select>
                     </div>
-                    <div class="col-sm-6 col-md-2 d-flex gap-1">
-                        <button type="submit" class="btn btn-pcx px-2 flex-grow-1 text-nowrap" aria-label="Lọc phòng" title="Lọc">
+                    <div class="col-sm-6 col-md-3 d-flex gap-1">
+                        <button type="submit" class="btn btn-pcx px-2 flex-grow-1 text-nowrap" style="min-height: 42px;" aria-label="Lọc phòng" title="Lọc">
                             <i class="bi bi-search" aria-hidden="true"></i>
                         </button>
-                        <a href="${base}" class="btn btn-pcx-outline px-2 text-nowrap" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
+                        <a href="${base}" class="btn btn-pcx-outline px-2 text-nowrap d-inline-flex align-items-center justify-content-center" style="min-width: 42px; min-height: 42px;" aria-label="Xóa bộ lọc" title="Xóa bộ lọc">
                             <i class="bi bi-x-lg" aria-hidden="true"></i>
                         </a>
                     </div>
@@ -182,7 +182,7 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0 pcx-table">
-                        <thead>
+                        <thead class="text-nowrap">
                         <tr>
                             <th>Ảnh</th>
                             <th>Số phòng</th>
@@ -236,7 +236,7 @@
                                             <input type="hidden" name="loai" value="${selectedLoai}">
                                             <input type="hidden" name="tt" value="<c:out value='${selectedTt}'/>">
                                             <input type="hidden" name="page" value="${currentPage}">
-                                            <select name="trangThai" class="form-select form-select-sm"
+                                            <select name="trangThai" class="form-select form-select-sm" style="min-width: 115px;"
                                                     aria-label="Đổi trạng thái phòng <c:out value='${p.soPhong}'/>"
                                                     onchange="this.form.submit()">
                                                 <option value="Trống" ${p.trangThai == 'Trống' ? 'selected' : ''}>Trống</option>

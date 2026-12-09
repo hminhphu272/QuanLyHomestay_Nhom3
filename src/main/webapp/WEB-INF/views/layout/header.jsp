@@ -1,7 +1,9 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" scope="request" />
 <c:set var="user" value="${sessionScope.currentUser}" />
+<c:set var="reqPath" value="${not empty requestScope['jakarta.servlet.forward.servlet_path'] ? requestScope['jakarta.servlet.forward.servlet_path'] : pageContext.request.servletPath}" />
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -19,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="${ctx}/css/style.css?v=7" rel="stylesheet">
+    <link href="${ctx}/css/style.css?v=8" rel="stylesheet">
     <c:if test="${not empty pageCss}">
         <link href="${ctx}/css/${pageCss}" rel="stylesheet">
     </c:if>
@@ -46,7 +48,7 @@
                        href="${ctx}/home"${pageTitle == 'Trang chủ' ? ' aria-current="page"' : ''}>Trang chủ</a>
                 </li>
                 <li class="nav-item dropdown">
-                    <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button type="button" class="nav-link dropdown-toggle ${fn:startsWith(reqPath, '/phong') ? 'active' : ''}" data-bs-toggle="dropdown" aria-expanded="false">
                         Phòng nghỉ
                     </button>
                     <ul class="dropdown-menu pcx-dropdown-menu">
@@ -63,7 +65,7 @@
 
                 <c:if test="${not empty user && (user.idVaiTro == 1 || user.idVaiTro == 2)}">
                     <li class="nav-item dropdown">
-                        <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button type="button" class="nav-link dropdown-toggle ${fn:startsWith(reqPath, '/staff/') ? 'active' : ''}" data-bs-toggle="dropdown" aria-expanded="false">
                             Lễ tân
                         </button>
                         <ul class="dropdown-menu pcx-dropdown-menu">
@@ -77,7 +79,7 @@
 
                 <c:if test="${not empty user && user.idVaiTro == 1}">
                     <li class="nav-item dropdown">
-                        <button type="button" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button type="button" class="nav-link dropdown-toggle ${fn:startsWith(reqPath, '/manager/') ? 'active' : ''}" data-bs-toggle="dropdown" aria-expanded="false">
                             Quản trị
                         </button>
                         <ul class="dropdown-menu pcx-dropdown-menu">
@@ -115,9 +117,11 @@
                                     </div>
                                 </li>
                                 <li><a class="dropdown-item" href="${ctx}/account/ho-so"><i class="bi bi-person-vcard me-2 text-muted" aria-hidden="true"></i>Tài khoản cá nhân</a></li>
-                                <li><a class="dropdown-item" href="${ctx}/account/dat-phong"><i class="bi bi-clock-history me-2 text-muted" aria-hidden="true"></i>Lịch sử đặt phòng</a></li>
-                                <li><a class="dropdown-item" href="${ctx}/account/thanh-toan"><i class="bi bi-credit-card me-2 text-muted" aria-hidden="true"></i>Thanh toán &amp; Biên lai</a></li>
-                                <li><a class="dropdown-item" href="${ctx}/account/danh-gia"><i class="bi bi-star me-2 text-muted" aria-hidden="true"></i>Đánh giá của tôi</a></li>
+                                <c:if test="${user.idVaiTro == 3}">
+                                    <li><a class="dropdown-item" href="${ctx}/account/dat-phong"><i class="bi bi-clock-history me-2 text-muted" aria-hidden="true"></i>Lịch sử đặt phòng</a></li>
+                                    <li><a class="dropdown-item" href="${ctx}/account/thanh-toan"><i class="bi bi-credit-card me-2 text-muted" aria-hidden="true"></i>Thanh toán &amp; Biên lai</a></li>
+                                    <li><a class="dropdown-item" href="${ctx}/account/danh-gia"><i class="bi bi-star me-2 text-muted" aria-hidden="true"></i>Đánh giá của tôi</a></li>
+                                </c:if>
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li><a class="dropdown-item text-danger" href="${ctx}/logout"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Đăng xuất</a></li>
                             </ul>

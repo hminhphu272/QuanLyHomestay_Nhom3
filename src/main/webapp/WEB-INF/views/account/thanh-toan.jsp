@@ -32,8 +32,8 @@
     <div class="row g-4">
         <!-- CỘT TRÁI: DANH SÁCH ĐƠN & HÓA ĐƠN CỦA KHÁCH -->
         <div class="col-lg-7">
-            <div class="pcx-panel p-3 p-md-4">
-                <div class="pcx-panel-header mb-3">
+            <div class="pcx-panel overflow-hidden">
+                <div class="pcx-panel-header">
                     <h2 class="h5 fw-semibold mb-0">Đơn đặt phòng &amp; Hóa đơn của bạn</h2>
                 </div>
                 <div class="table-responsive">
@@ -90,8 +90,10 @@
                                         </c:choose>
                                     </td>
                                     <td class="text-end text-nowrap">
-                                        <a href="${pageContext.request.contextPath}/account/thanh-toan?idDatPhong=${dp.idDatPhong}"
-                                           class="btn btn-sm btn-pcx-outline text-nowrap">
+                                        <c:url var="detailPayUrl" value="/account/thanh-toan">
+                                            <c:param name="idDatPhong" value="${dp.idDatPhong}" />
+                                        </c:url>
+                                        <a href="${detailPayUrl}" class="btn btn-sm btn-pcx-outline text-nowrap">
                                             <i class="bi bi-receipt me-1" aria-hidden="true"></i>Chi tiết
                                         </a>
                                     </td>
@@ -177,7 +179,7 @@
 
                         <!-- Form thanh toán online khi vẫn còn số tiền cần trả -->
                         <c:if test="${conLai > 0 && (empty selectedHD || selectedHD.trangThai != 'Đã hủy')}">
-                            <form method="post" action="${pageContext.request.contextPath}/account/thanh-toan" class="mb-4">
+                            <form method="post" action="${ctx}/account/thanh-toan" class="mb-4">
                                 <input type="hidden" name="idDatPhong" value="${selectedDP.idDatPhong}" />
                                 <div class="mb-3">
                                     <label for="ttSoTien" class="form-label small fw-semibold">Số tiền thanh toán (VNĐ)</label>

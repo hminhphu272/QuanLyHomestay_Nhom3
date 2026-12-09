@@ -120,13 +120,13 @@
                         </div>
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0 pcx-table">
-                                <thead>
+                                <thead class="text-nowrap">
                                 <tr>
                                     <th>Dịch vụ</th>
                                     <th class="text-end">Đơn giá</th>
-                                    <th style="width: 110px;">Số lượng</th>
+                                    <th style="min-width: 100px;">Số lượng</th>
                                     <th class="text-end">Thành tiền</th>
-                                    <th style="width: 150px;">Trạng thái</th>
+                                    <th style="min-width: 145px;">Trạng thái</th>
                                     <th class="text-end">Lưu</th>
                                 </tr>
                                 </thead>
@@ -137,14 +137,14 @@
                                         <td class="fw-semibold ${locked ? '' : 'text-dark'}">
                                             <c:out value="${mapDichVu[ct.idDichVu].tenDichVu}"/>
                                         </td>
-                                        <td class="text-end luna-tabular"><fmt:formatNumber value="${ct.donGia}" pattern="#,###" />₫</td>
+                                        <td class="text-end luna-tabular text-nowrap"><fmt:formatNumber value="${ct.donGia}" pattern="#,###" />₫</td>
                                         <td>
                                             <input name="soLuong" form="fct${ct.idChiTietDV}" type="number" min="1" max="999"
                                                    inputmode="numeric" autocomplete="off" required value="${ct.soLuong}"
                                                    class="form-control form-control-sm luna-tabular"
                                                    aria-label="Số lượng dịch vụ #${ct.idChiTietDV}" ${locked ? 'disabled' : ''}>
                                         </td>
-                                        <td class="text-end fw-semibold luna-tabular" style="${locked ? 'text-decoration: line-through;' : ''}">
+                                        <td class="text-end fw-semibold luna-tabular text-nowrap" style="${locked ? 'text-decoration: line-through;' : ''}">
                                             <fmt:formatNumber value="${ct.thanhTien}" pattern="#,###" />₫
                                         </td>
                                         <td>

@@ -50,13 +50,13 @@
                             <label for="tenDichVu" class="form-label small fw-medium text-muted">Tên dịch vụ <span class="text-danger">*</span></label>
                             <input id="tenDichVu" name="tenDichVu" value="<c:out value='${form.tenDichVu}'/>"
                                    class="form-control" maxlength="100" autocomplete="off"
-                                   placeholder="VD: Giặt ủi, Ăn sáng…" required>
+                                   placeholder="Nhập tên dịch vụ" required>
                         </div>
                         <div class="mb-4">
                             <label for="donGia" class="form-label small fw-medium text-muted">Đơn giá (₫) <span class="text-danger">*</span></label>
                             <input id="donGia" name="donGia" type="number" min="0" max="100000000" step="1000" inputmode="numeric"
                                    class="form-control luna-tabular" autocomplete="off"
-                                   placeholder="VD: 50000…" required
+                                   placeholder="Nhập đơn giá" required
                                    value="<fmt:formatNumber value='${form.donGia}' pattern='0' />">
                         </div>
 
@@ -67,20 +67,29 @@
                         </c:if>
 
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="submit" formaction="${base}/create" class="btn btn-pcx" ${isEdit ? 'disabled' : ''}>
-                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm dịch vụ
-                            </button>
-                            <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary" ${isEdit ? '' : 'disabled'}>
-                                <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu thay đổi
-                            </button>
-                            <button type="submit" formaction="${base}/delete" class="btn btn-outline-danger rounded-3"
-                                    style="min-width: 44px; min-height: 44px;"
-                                    aria-label="Xóa dịch vụ" title="${formUsage > 0 ? 'Dịch vụ đã được sử dụng, không thể xóa' : 'Xóa dịch vụ'}"
-                                    formnovalidate ${isEdit && formUsage == 0 ? '' : 'disabled'}
-                                    onclick="return confirm('Bạn chắc chắn muốn xóa dịch vụ này?')">
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                            </button>
-                            <a href="${base}" class="btn btn-pcx-outline ms-auto">Nhập mới</a>
+                            <c:choose>
+                                <c:when test="${isEdit}">
+                                    <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary text-nowrap">
+                                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu thay đổi
+                                    </button>
+                                    <c:if test="${formUsage == 0}">
+                                        <button type="submit" formaction="${base}/delete" class="btn btn-outline-danger rounded-3"
+                                                style="min-width: 44px; min-height: 44px;"
+                                                aria-label="Xóa dịch vụ" title="Xóa dịch vụ"
+                                                formnovalidate
+                                                onclick="return confirm('Bạn chắc chắn muốn xóa dịch vụ này?')">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </c:if>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto text-nowrap">Hủy / Thêm mới</a>
+                                </c:when>
+                                <c:otherwise>
+                                    <button type="submit" formaction="${base}/create" class="btn btn-pcx text-nowrap">
+                                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm dịch vụ
+                                    </button>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto text-nowrap">Nhập mới</a>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </form>
                 </div>
@@ -96,7 +105,7 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0 pcx-table">
-                        <thead>
+                        <thead class="text-nowrap">
                         <tr>
                             <th>Mã</th>
                             <th>Tên dịch vụ</th>
@@ -111,14 +120,14 @@
                             <tr class="${item.idDichVu == form.idDichVu ? 'table-primary' : ''}">
                                 <td class="fw-semibold text-muted luna-tabular">#${item.idDichVu}</td>
                                 <td class="fw-semibold text-dark"><c:out value="${item.tenDichVu}"/></td>
-                                <td class="text-end fw-semibold text-dark luna-tabular">
+                                <td class="text-end fw-semibold text-dark luna-tabular text-nowrap">
                                     <fmt:formatNumber value="${item.donGia}" pattern="#,###" />₫
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center text-nowrap">
                                     <span class="pcx-badge ${used > 0 ? 'pcx-badge-info' : 'pcx-badge-neutral'} luna-tabular">${used} lượt</span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="${base}/edit?id=${item.idDichVu}" class="btn btn-sm btn-pcx-outline">Chỉnh sửa</a>
+                                    <a href="${base}/edit?id=${item.idDichVu}" class="btn btn-sm btn-pcx-outline text-nowrap">Chỉnh sửa</a>
                                 </td>
                             </tr>
                         </c:forEach>

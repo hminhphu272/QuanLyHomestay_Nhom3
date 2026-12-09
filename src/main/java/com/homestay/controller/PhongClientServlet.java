@@ -9,7 +9,11 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 
+import com.homestay.dao.KhachHangDAO;
 import com.homestay.dao.PhongClientDAO;
+import com.homestay.entity.KhachHang;
+import com.homestay.entity.TaiKhoan;
+import com.homestay.util.AuthUtil;
 import com.homestay.util.ParamUtil;
 
 import jakarta.servlet.ServletException;
@@ -22,6 +26,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class PhongClientServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private final PhongClientDAO phongDAO = new PhongClientDAO();
+    private final KhachHangDAO khachHangDAO = new KhachHangDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -89,7 +94,7 @@ public class PhongClientServlet extends HttpServlet {
         req.setAttribute("ngayCheckin", checkInValue);
         req.setAttribute("ngayCheckout", checkOutValue);
         req.setAttribute("sucChua", sucChua != null ? sucChua : sucChuaValue);
-        req.setAttribute("giaToiDa", giaToiDa != null ? giaToiDaValue : giaToiDaValue);
+        req.setAttribute("giaToiDa", giaToiDaValue);
         req.setAttribute("errorMessage", errorMessage);
         req.setAttribute("datesValid", datesValid);
         req.setAttribute("today", LocalDate.now().toString());
@@ -113,6 +118,10 @@ public class PhongClientServlet extends HttpServlet {
             req.setAttribute("room", room);
             req.setAttribute("reviews", phongDAO.findReviews(roomId));
             req.setAttribute("formError", ParamUtil.getString(req, "formError", ""));
+            TaiKhoan currentUser = AuthUtil.getUser(req);
+            if (currentUser != null) {
+                req.setAttribute("currentCustomer", khachHangDAO.findByTaiKhoan(currentUser.getIdTaiKhoan()));
+            }
 
             String checkInValue = ParamUtil.getString(req, "ngayCheckin", "");
             String checkOutValue = ParamUtil.getString(req, "ngayCheckout", "");

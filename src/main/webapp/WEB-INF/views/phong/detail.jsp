@@ -23,7 +23,7 @@
                     <div class="text-muted small mb-1"><c:out value="${room.tenLoai}"/></div>
                     <h1 class="pcx-section-title mb-3">Phòng <c:out value="${room.soPhong}"/></h1>
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="pcx-spec-chip"><i class="bi bi-people" aria-hidden="true"></i> ${room.sucChua} khách</span>
+                        <span class="pcx-spec-chip luna-tabular"><i class="bi bi-people" aria-hidden="true"></i> ${room.sucChua} khách</span>
                         <span class="pcx-badge pcx-badge-neutral"><c:out value="${room.trangThai}"/></span>
                     </div>
                     <c:if test="${not empty room.moTa}">
@@ -48,14 +48,15 @@
                     <input type="hidden" name="idPhong" value="${room.idPhong}">
                     <label for="hoTen" class="form-label">Họ tên</label>
                     <input id="hoTen" name="hoTen" type="text" maxlength="100" class="form-control mb-3"
-                           value="<c:out value='${sessionScope.currentUser.hoTen}'/>" required autocomplete="name">
+                           value="<c:out value='${currentCustomer.hoTen}'/>" placeholder="Nhập họ và tên" required autocomplete="name">
                     <label for="sdt" class="form-label">Số điện thoại</label>
                     <input id="sdt" name="sdt" type="tel" minlength="9" maxlength="15" pattern="[0-9+(). -]{9,15}"
-                           class="form-control mb-3" placeholder="VD: 0901234567…" required autocomplete="tel">
+                           value="<c:out value='${currentCustomer.sdt}'/>" class="form-control luna-tabular mb-3"
+                           placeholder="Nhập số điện thoại" required autocomplete="tel">
                     <label for="ngayCheckin" class="form-label">Ngày nhận phòng</label>
-                    <input id="ngayCheckin" name="ngayCheckin" type="date" class="form-control mb-3" required min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckin}'/>">
+                    <input id="ngayCheckin" name="ngayCheckin" type="date" class="form-control mb-3" autocomplete="off" required min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckin}'/>">
                     <label for="ngayCheckout" class="form-label">Ngày trả phòng</label>
-                    <input id="ngayCheckout" name="ngayCheckout" type="date" class="form-control mb-3" required min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckout}'/>">
+                    <input id="ngayCheckout" name="ngayCheckout" type="date" class="form-control mb-3" autocomplete="off" required min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckout}'/>">
                     <c:choose>
                         <c:when test="${not empty sessionScope.currentUser && room.trangThai != 'Bảo trì'}">
                             <button type="submit" class="btn btn-pcx-primary w-100">Đặt phòng</button>

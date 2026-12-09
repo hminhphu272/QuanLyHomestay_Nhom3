@@ -128,14 +128,14 @@
                             <tr>
                                 <td class="fw-semibold text-muted luna-tabular">#${dp.idDatPhong}</td>
                                 <td>
-                                    <div class="fw-semibold text-dark">${not empty p ? p.soPhong : '—'}</div>
-                                    <div class="small text-muted">${not empty lp ? lp.tenLoai : ''}</div>
+                                    <div class="fw-semibold text-dark"><c:out value="${not empty p ? p.soPhong : '—'}"/></div>
+                                    <div class="small text-muted"><c:out value="${not empty lp ? lp.tenLoai : ''}"/></div>
                                 </td>
                                 <td>
                                     <div class="fw-medium text-dark"><c:out value="${not empty kh ? kh.hoTen : 'Khách hàng'}"/></div>
-                                    <div class="small text-muted">${dp.hinhThuc}</div>
+                                    <div class="small text-muted"><c:out value="${dp.hinhThuc}"/></div>
                                 </td>
-                                <td class="small luna-tabular">
+                                <td class="small luna-tabular luna-nowrap">
                                     <fmt:formatDate value="${dp.ngayCheckin}" pattern="dd/MM/yyyy" />
                                     &ndash;
                                     <fmt:formatDate value="${dp.ngayCheckout}" pattern="dd/MM/yyyy" />
@@ -143,20 +143,20 @@
                                 <td>
                                     <c:choose>
                                         <c:when test="${dp.trangThai == 'Đã nhận phòng'}">
-                                            <span class="pcx-badge pcx-badge-info"><i class="bi bi-door-closed" aria-hidden="true"></i>${dp.trangThai}</span>
+                                            <span class="pcx-badge pcx-badge-info"><i class="bi bi-door-closed" aria-hidden="true"></i><c:out value="${dp.trangThai}"/></span>
                                         </c:when>
                                         <c:when test="${dp.trangThai == 'Đã trả phòng'}">
-                                            <span class="pcx-badge pcx-badge-success"><i class="bi bi-check-circle" aria-hidden="true"></i>${dp.trangThai}</span>
+                                            <span class="pcx-badge pcx-badge-success"><i class="bi bi-check-circle" aria-hidden="true"></i><c:out value="${dp.trangThai}"/></span>
                                         </c:when>
                                         <c:when test="${dp.trangThai == 'Đã hủy'}">
-                                            <span class="pcx-badge pcx-badge-danger"><i class="bi bi-x-circle" aria-hidden="true"></i>${dp.trangThai}</span>
+                                            <span class="pcx-badge pcx-badge-danger"><i class="bi bi-x-circle" aria-hidden="true"></i><c:out value="${dp.trangThai}"/></span>
                                         </c:when>
                                         <c:otherwise>
-                                            <span class="pcx-badge pcx-badge-warning"><i class="bi bi-clock" aria-hidden="true"></i>${dp.trangThai}</span>
+                                            <span class="pcx-badge pcx-badge-warning"><i class="bi bi-clock" aria-hidden="true"></i><c:out value="${dp.trangThai}"/></span>
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td class="text-end fw-semibold luna-tabular">
+                                <td class="text-end fw-semibold luna-tabular luna-nowrap">
                                     <fmt:formatNumber value="${dp.giaPhong}" pattern="#,###" />₫
                                 </td>
                             </tr>

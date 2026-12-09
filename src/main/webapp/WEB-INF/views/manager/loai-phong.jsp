@@ -48,43 +48,50 @@
                             <label for="tenLoai" class="form-label small fw-medium text-muted">Tên loại phòng <span class="text-danger">*</span></label>
                             <input id="tenLoai" name="tenLoai" value="<c:out value='${form.tenLoai}'/>"
                                    class="form-control" maxlength="100" autocomplete="off"
-                                   placeholder="VD: Phòng Deluxe…" required>
+                                   placeholder="Nhập tên loại phòng" required>
                         </div>
                         <div class="row">
                             <div class="col-7 mb-3">
                                 <label for="gia" class="form-label small fw-medium text-muted">Đơn giá / đêm (₫) <span class="text-danger">*</span></label>
-                                <input id="gia" name="gia" type="number" min="0" step="1000" inputmode="numeric"
+                                <input id="gia" name="gia" type="number" min="0" max="100000000" step="1000" inputmode="numeric"
                                        class="form-control luna-tabular" autocomplete="off"
-                                       placeholder="VD: 750000…" required
+                                       placeholder="Nhập đơn giá" required
                                        value="<fmt:formatNumber value='${form.gia}' pattern='0' />">
                             </div>
                             <div class="col-5 mb-3">
                                 <label for="sucChua" class="form-label small fw-medium text-muted">Sức chứa <span class="text-danger">*</span></label>
                                 <input id="sucChua" name="sucChua" type="number" min="1" inputmode="numeric"
                                        value="${form.sucChua}" class="form-control luna-tabular"
-                                       autocomplete="off" placeholder="VD: 2…" required>
+                                       autocomplete="off" placeholder="Số khách" required>
                             </div>
                         </div>
                         <div class="mb-4">
                             <label for="moTa" class="form-label small fw-medium text-muted">Mô tả tiện nghi</label>
                             <textarea id="moTa" name="moTa" rows="3" maxlength="500" class="form-control"
-                                      placeholder="VD: 1 giường đôi, ban công thoáng mát…"><c:out value="${form.moTa}"/></textarea>
+                                      placeholder="Mô tả diện tích, hướng nhìn, tiện nghi…"><c:out value="${form.moTa}"/></textarea>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="submit" formaction="${base}/create" class="btn btn-pcx" ${empty form.idLoaiPhong ? '' : 'disabled'}>
-                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm loại phòng
-                            </button>
-                            <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary" ${empty form.idLoaiPhong ? 'disabled' : ''}>
-                                <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu thay đổi
-                            </button>
-                            <button type="submit" formaction="${base}/delete" class="btn btn-outline-danger rounded-3"
-                                    style="min-width: 44px; min-height: 44px;"
-                                    aria-label="Xóa loại phòng" title="Xóa loại phòng"
-                                    formnovalidate ${empty form.idLoaiPhong ? 'disabled' : ''}
-                                    onclick="return confirm('Bạn chắc chắn muốn xóa loại phòng này?')">
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                            </button>
-                            <a href="${base}" class="btn btn-pcx-outline ms-auto">Nhập mới</a>
+                            <c:choose>
+                                <c:when test="${not empty form.idLoaiPhong}">
+                                    <button type="submit" formaction="${base}/update" class="btn btn-pcx-primary text-nowrap">
+                                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu thay đổi
+                                    </button>
+                                    <button type="submit" formaction="${base}/delete" class="btn btn-outline-danger rounded-3"
+                                            style="min-width: 44px; min-height: 44px;"
+                                            aria-label="Xóa loại phòng" title="Xóa loại phòng"
+                                            formnovalidate
+                                            onclick="return confirm('Bạn chắc chắn muốn xóa loại phòng này?')">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                    </button>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto text-nowrap">Hủy / Thêm mới</a>
+                                </c:when>
+                                <c:otherwise>
+                                    <button type="submit" formaction="${base}/create" class="btn btn-pcx text-nowrap">
+                                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Thêm loại phòng
+                                    </button>
+                                    <a href="${base}" class="btn btn-pcx-outline ms-auto text-nowrap">Nhập mới</a>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </form>
                 </div>
@@ -99,7 +106,7 @@
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0 pcx-table">
-                        <thead>
+                        <thead class="text-nowrap">
                         <tr>
                             <th>Mã</th>
                             <th>Tên loại phòng</th>
@@ -114,7 +121,7 @@
                             <tr class="${item.idLoaiPhong == form.idLoaiPhong ? 'table-primary' : ''}">
                                 <td class="fw-semibold text-muted luna-tabular">#${item.idLoaiPhong}</td>
                                 <td class="fw-semibold text-dark"><c:out value="${item.tenLoai}"/></td>
-                                <td class="text-end fw-semibold text-dark luna-tabular">
+                                <td class="text-end fw-semibold text-dark luna-tabular text-nowrap">
                                     <fmt:formatNumber value="${item.gia}" pattern="#,###" />₫
                                 </td>
                                 <td class="text-center">
@@ -122,7 +129,7 @@
                                 </td>
                                 <td class="text-muted small"><div class="luna-table-desc" title="<c:out value='${item.moTa}'/>"><c:out value="${item.moTa}"/></div></td>
                                 <td class="text-end">
-                                    <a href="${base}/edit?id=${item.idLoaiPhong}" class="btn btn-sm btn-pcx-outline">Chỉnh sửa</a>
+                                    <a href="${base}/edit?id=${item.idLoaiPhong}" class="btn btn-sm btn-pcx-outline text-nowrap">Chỉnh sửa</a>
                                 </td>
                             </tr>
                         </c:forEach>

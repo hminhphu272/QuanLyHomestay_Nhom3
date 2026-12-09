@@ -484,6 +484,52 @@ button, .btn, input, select, textarea {
     color: var(--pcx-accent-dark) !important;
 }
 
+.btn-pcx:disabled,
+.btn-pcx-primary:disabled,
+.btn-pcx-dark:disabled,
+.btn-pcx-outline:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-pcx:disabled {
+    --bs-btn-disabled-bg: var(--pcx-accent);
+    --bs-btn-disabled-border-color: var(--pcx-accent);
+    --bs-btn-disabled-color: #FFFFFF;
+    background-color: var(--pcx-accent);
+    border-color: var(--pcx-accent);
+    color: #FFFFFF !important;
+}
+
+.btn-pcx-primary:disabled {
+    --bs-btn-disabled-bg: var(--pcx-green);
+    --bs-btn-disabled-border-color: var(--pcx-green);
+    --bs-btn-disabled-color: #FFFFFF;
+    background-color: var(--pcx-green);
+    border-color: var(--pcx-green);
+    color: #FFFFFF !important;
+}
+
+.btn-pcx-dark:disabled {
+    --bs-btn-disabled-bg: var(--pcx-night);
+    --bs-btn-disabled-border-color: var(--pcx-night);
+    --bs-btn-disabled-color: #F7F2E8;
+    background-color: var(--pcx-night);
+    border-color: var(--pcx-night);
+    color: #F7F2E8 !important;
+}
+
+.btn-pcx-outline:disabled {
+    --bs-btn-disabled-bg: var(--pcx-surface);
+    --bs-btn-disabled-border-color: var(--pcx-border);
+    --bs-btn-disabled-color: var(--pcx-muted);
+    background-color: var(--pcx-surface);
+    border-color: var(--pcx-border);
+    color: var(--pcx-muted) !important;
+}
+
 .btn-luna-ghost-light {
     background-color: rgba(17, 21, 23, 0.45);
     color: #F7F2E8 !important;
@@ -1152,6 +1198,11 @@ button, .btn, input, select, textarea {
     font-weight: 600;
     padding: 0.28rem 0.68rem;
     border-radius: 999px;
+    white-space: nowrap;
+}
+
+.luna-nowrap {
+    white-space: nowrap;
 }
 
 .pcx-badge-success { background: var(--pcx-green-soft); color: var(--pcx-green-dark); border: 1px solid #B5CFC4; }

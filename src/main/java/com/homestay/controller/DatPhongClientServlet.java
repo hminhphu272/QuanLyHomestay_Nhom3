@@ -68,7 +68,11 @@ public class DatPhongClientServlet extends HttpServlet {
             String rawCheckOut = ParamUtil.getString(req, "ngayCheckout", "");
             String error = validateBooking(idPhong, checkIn, checkOut, hoTen, sdt);
             if (error != null) {
-                resp.sendRedirect(req.getContextPath() + "/phong?id=" + (idPhong != null ? idPhong : "")
+                if (idPhong == null) {
+                    showHistory(req, resp, error);
+                    return;
+                }
+                resp.sendRedirect(req.getContextPath() + "/phong?id=" + idPhong
                         + "&ngayCheckin=" + URLEncoder.encode(rawCheckIn, StandardCharsets.UTF_8)
                         + "&ngayCheckout=" + URLEncoder.encode(rawCheckOut, StandardCharsets.UTF_8)
                         + "&formError=" + URLEncoder.encode(error, StandardCharsets.UTF_8));
