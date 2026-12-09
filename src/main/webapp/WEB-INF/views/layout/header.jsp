@@ -9,6 +9,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111517">
     <title>${empty pageTitle ? 'LUNA Homestay' : pageTitle} | LUNA Homestay</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="${ctx}/images/favicon.png?v=1">
+    <link rel="shortcut icon" href="${ctx}/images/favicon.png?v=1">
+    <link rel="apple-touch-icon" href="${ctx}/images/logo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>

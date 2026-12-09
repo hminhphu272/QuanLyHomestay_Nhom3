@@ -31,7 +31,7 @@
                         </div>
                     </c:if>
 
-                    <form method="post" action="${ctx}/register">
+                    <form id="lunaRegisterForm" method="post" action="${ctx}/register">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="hoTen" class="form-label small fw-medium text-dark">
@@ -40,29 +40,7 @@
                                 <input id="hoTen" name="hoTen" type="text"
                                        value="<c:out value='${hoTen}'/>"
                                        class="form-control" maxlength="100"
-                                       autocomplete="name" placeholder="VD: Nguyễn Văn An" required>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="username" class="form-label small fw-medium text-dark">
-                                    Tên đăng nhập <span class="text-danger">*</span>
-                                </label>
-                                <input id="username" name="username" type="text"
-                                       value="<c:out value='${username}'/>"
-                                       class="form-control" minlength="3" maxlength="50"
-                                       pattern="[A-Za-z0-9._-]{3,50}"
-                                       title="Từ 3–50 ký tự gồm chữ không dấu, số hoặc . _ -"
-                                       autocomplete="username" spellcheck="false" placeholder="VD: khach07…" required>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="email" class="form-label small fw-medium text-dark">
-                                    Email <span class="text-danger">*</span>
-                                </label>
-                                <input id="email" name="email" type="email"
-                                       value="<c:out value='${email}'/>"
-                                       class="form-control" maxlength="100"
-                                       autocomplete="email" spellcheck="false" placeholder="VD: tenban@gmail.com…" required>
+                                       autocomplete="name" placeholder="Nhập họ và tên" required>
                             </div>
 
                             <div class="col-md-6">
@@ -74,7 +52,30 @@
                                        class="form-control luna-tabular" maxlength="15"
                                        pattern="0[0-9]{9,10}" inputmode="numeric"
                                        title="Bắt đầu bằng 0 và gồm 10–11 chữ số"
-                                       autocomplete="tel" placeholder="VD: 0901234567" required>
+                                       autocomplete="tel" placeholder="Nhập số điện thoại" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label small fw-medium text-dark">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input id="email" name="email" type="email"
+                                       value="<c:out value='${email}'/>"
+                                       class="form-control" maxlength="100"
+                                       autocomplete="email" spellcheck="false" placeholder="Nhập địa chỉ email" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="username" class="form-label small fw-medium text-dark">
+                                    Tên đăng nhập <span class="text-danger">*</span>
+                                </label>
+                                <input id="username" name="username" type="text"
+                                       value="<c:out value='${username}'/>"
+                                       class="form-control" minlength="3" maxlength="50"
+                                       pattern="[A-Za-z0-9._-]{3,50}"
+                                       title="Từ 3–50 ký tự gồm chữ không dấu, số hoặc . _ -"
+                                       autocomplete="username" spellcheck="false" placeholder="Nhập tên đăng nhập" required>
+                                <div class="form-text">3–50 ký tự, không dấu (chữ, số, . _ -)</div>
                             </div>
 
                             <div class="col-md-6">
@@ -106,28 +107,32 @@
                                     </button>
                                 </div>
                             </div>
-
-                            <div class="col-md-6">
-                                <label for="cccd" class="form-label small fw-medium text-dark">
-                                    Số CCCD / CMND <span class="text-muted fw-normal">(tùy chọn)</span>
-                                </label>
-                                <input id="cccd" name="cccd" type="text"
-                                       value="<c:out value='${cccd}'/>"
-                                       class="form-control luna-tabular" maxlength="20"
-                                       pattern="[0-9]{9,12}" inputmode="numeric" autocomplete="off"
-                                       title="Gồm 9–12 chữ số" placeholder="VD: 079204001234…">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label for="diaChi" class="form-label small fw-medium text-dark">
-                                    Địa chỉ <span class="text-muted fw-normal">(tùy chọn)</span>
-                                </label>
-                                <input id="diaChi" name="diaChi" type="text"
-                                       value="<c:out value='${diaChi}'/>"
-                                       class="form-control" maxlength="200"
-                                       autocomplete="street-address" placeholder="VD: Quận 12, TP. Hồ Chí Minh…">
-                            </div>
                         </div>
+
+                        <details class="luna-optional-box mt-3" ${(not empty cccd || not empty diaChi) ? 'open' : ''}>
+                            <summary class="luna-optional-summary">
+                                <span><i class="bi bi-card-text me-2" aria-hidden="true"></i>Thông tin bổ sung (không bắt buộc)</span>
+                                <i class="bi bi-chevron-down luna-optional-chevron" aria-hidden="true"></i>
+                            </summary>
+                            <div class="row g-3 mt-1 pt-2 border-top">
+                                <div class="col-md-6">
+                                    <label for="cccd" class="form-label small fw-medium text-dark">Số CCCD / CMND</label>
+                                    <input id="cccd" name="cccd" type="text"
+                                           value="<c:out value='${cccd}'/>"
+                                           class="form-control luna-tabular" maxlength="12"
+                                           pattern="[0-9]{9,12}" inputmode="numeric" autocomplete="off"
+                                           title="Gồm 9–12 chữ số" placeholder="Nhập số CCCD / CMND">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="diaChi" class="form-label small fw-medium text-dark">Địa chỉ</label>
+                                    <input id="diaChi" name="diaChi" type="text"
+                                           value="<c:out value='${diaChi}'/>"
+                                           class="form-control" maxlength="200"
+                                           autocomplete="street-address" placeholder="Nhập địa chỉ liên hệ">
+                                </div>
+                            </div>
+                        </details>
 
                         <div class="d-grid mt-4">
                             <button id="lunaRegisterBtn" type="submit" class="btn btn-pcx py-2">
@@ -180,10 +185,28 @@ document.querySelectorAll('[data-toggle-pass]').forEach(function(btn) {
     });
 });
 (function() {
+    var form = document.getElementById('lunaRegisterForm');
     var regBtn = document.getElementById('lunaRegisterBtn');
-    var form = regBtn ? regBtn.closest('form') : null;
+    var passInput = document.getElementById('password');
+    var confirmInput = document.getElementById('confirmPassword');
+
+    function syncConfirmValidity() {
+        if (!passInput || !confirmInput) return;
+        if (confirmInput.value && confirmInput.value !== passInput.value) {
+            confirmInput.setCustomValidity('Mật khẩu xác nhận không khớp!');
+        } else {
+            confirmInput.setCustomValidity('');
+        }
+    }
+
+    if (passInput && confirmInput) {
+        passInput.addEventListener('input', syncConfirmValidity);
+        confirmInput.addEventListener('input', syncConfirmValidity);
+    }
     if (form && regBtn) {
         form.addEventListener('submit', function() {
+            syncConfirmValidity();
+            if (!form.checkValidity()) return;
             regBtn.disabled = true;
             regBtn.textContent = 'Đang đăng ký…';
         });

@@ -130,7 +130,7 @@
                                 <input id="email" name="email" type="email"
                                        value="<c:out value='${emailValue}'/>"
                                        class="form-control" maxlength="100"
-                                       autocomplete="email" spellcheck="false" placeholder="tenban@gmail.com…" required>
+                                       autocomplete="email" spellcheck="false" placeholder="Nhập địa chỉ email" required>
                             </div>
 
                             <div class="col-md-6">
@@ -140,7 +140,7 @@
                                        class="form-control luna-tabular" maxlength="15"
                                        pattern="0[0-9]{9,10}" inputmode="numeric"
                                        title="Bắt đầu bằng 0 và gồm 10–11 chữ số"
-                                       autocomplete="tel" placeholder="VD: 0901234567">
+                                       autocomplete="tel" placeholder="Nhập số điện thoại">
                             </div>
 
                             <c:choose>
@@ -157,17 +157,17 @@
                                         <label for="cccd" class="form-label small fw-medium text-muted">Số CCCD / CMND</label>
                                         <input id="cccd" name="cccd" type="text"
                                                value="<c:out value='${khachHang.cccd}'/>"
-                                               class="form-control luna-tabular" maxlength="20"
+                                               class="form-control luna-tabular" maxlength="12"
                                                pattern="[0-9]{9,12}" inputmode="numeric" autocomplete="off"
                                                title="Gồm 9–12 chữ số"
-                                               placeholder="VD: 079204001234…">
+                                               placeholder="Nhập số CCCD / CMND">
                                     </div>
                                     <div class="col-12">
                                         <label for="diaChi" class="form-label small fw-medium text-muted">Địa chỉ</label>
                                         <input id="diaChi" name="diaChi" type="text"
                                                value="<c:out value='${khachHang.diaChi}'/>"
                                                class="form-control" maxlength="200"
-                                               autocomplete="street-address" placeholder="VD: Quận 12, TP. Hồ Chí Minh">
+                                               autocomplete="street-address" placeholder="Nhập địa chỉ liên hệ">
                                     </div>
                                 </c:otherwise>
                             </c:choose>

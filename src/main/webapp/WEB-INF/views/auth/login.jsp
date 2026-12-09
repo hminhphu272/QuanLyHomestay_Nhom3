@@ -37,12 +37,18 @@
                             <label for="loginInput" class="form-label fw-medium small text-muted">Email hoặc tên đăng nhập</label>
                             <input id="loginInput" type="text" name="login" value="<c:out value='${login}'/>"
                                    class="form-control" autocomplete="username" spellcheck="false"
-                                   placeholder="VD: khach01 hoặc email@domain.com…" required>
+                                   placeholder="Nhập email hoặc tên đăng nhập" required>
                         </div>
                         <div class="mb-4">
                             <label for="passwordInput" class="form-label fw-medium small text-muted">Mật khẩu</label>
-                            <input id="passwordInput" type="password" name="password" class="form-control"
-                                   autocomplete="current-password" placeholder="Nhập mật khẩu…" required>
+                            <div class="input-group">
+                                <input id="passwordInput" type="password" name="password" class="form-control"
+                                       autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                                <button type="button" class="btn luna-pass-btn" data-toggle-pass="passwordInput"
+                                        aria-label="Hiện hoặc ẩn mật khẩu">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
                         <button id="lunaLoginBtn" type="submit" class="btn btn-pcx w-100 py-2">Đăng nhập vào tài khoản</button>
                     </form>
@@ -84,10 +90,21 @@
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-toggle-pass]').forEach(function (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            var input = document.getElementById(toggleBtn.getAttribute('data-toggle-pass'));
+            var icon = toggleBtn.querySelector('i');
+            if (!input) return;
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if (icon) icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    });
     var form = document.getElementById('lunaLoginForm');
     var btn = document.getElementById('lunaLoginBtn');
     if (form && btn) {
         form.addEventListener('submit', function () {
+            if (!form.checkValidity()) return;
             btn.disabled = true;
             btn.textContent = 'Đang đăng nhập…';
         });
