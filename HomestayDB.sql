@@ -40,8 +40,13 @@ CREATE TABLE KhachHang (
     sdt         VARCHAR(15),
     cccd        VARCHAR(20),
     diaChi      NVARCHAR(200),
-    idTaiKhoan  INT NULL UNIQUE REFERENCES TaiKhoan(idTaiKhoan)  -- khach tai quay co the chua co tai khoan
+    idTaiKhoan  INT NULL REFERENCES TaiKhoan(idTaiKhoan)  -- khach tai quay co the chua co tai khoan
 );
+
+-- Chi rang buoc duy nhat khi idTaiKhoan NOT NULL, cho phep nhieu khach vang lai (NULL)
+CREATE UNIQUE INDEX UX_KhachHang_IdTaiKhoan
+    ON KhachHang(idTaiKhoan)
+    WHERE idTaiKhoan IS NOT NULL;
 
 -- Admin la nhan vien co chucVu = 'Admin' (quan he ke thua trong Class Diagram)
 CREATE TABLE NhanVien (
