@@ -712,3 +712,15 @@ EXEC sp_ThanhToan 1, 1100000, N'Tiền mặt', 2;
 EXEC sp_GuiDanhGia 1, 5, 4, N'Phòng sạch, nhân viên thân thiện';
 EXEC sp_BaoCaoTaiChinh '2026-01-01', '2026-12-31';
 ============================================================================ */
+CREATE OR ALTER PROCEDURE sp_LichSuDatPhong @idKhachHang INT
+AS
+    SELECT d.idDatPhong, kh.hoTen, kh.sdt,
+           p.soPhong, lp.tenLoai, d.ngayCheckin, d.ngayCheckout,
+           d.hinhThuc, d.trangThai, dbo.fn_TinhTienPhong(d.idDatPhong) AS tienPhong
+    FROM DatPhong d
+    JOIN KhachHang kh ON kh.idKhachHang = d.idKhachHang
+    JOIN Phong p ON p.idPhong = d.idPhong
+    JOIN LoaiPhong lp ON lp.idLoaiPhong = p.idLoaiPhong
+    WHERE d.idKhachHang = @idKhachHang
+    ORDER BY d.ngayDat DESC;
+GO
