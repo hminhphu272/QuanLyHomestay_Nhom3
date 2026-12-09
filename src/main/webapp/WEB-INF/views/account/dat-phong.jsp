@@ -34,12 +34,25 @@
                             <td class="luna-tabular text-nowrap"><fmt:formatNumber value="${item.tienPhong}" pattern="#,###"/>₫</td>
                             <td><span class="pcx-badge ${item.trangThai == 'Đã hủy' ? 'pcx-badge-danger' : item.trangThai == 'Đã đặt' ? 'pcx-badge-info' : 'pcx-badge-success'}"><c:out value="${item.trangThai}"/></span></td>
                             <td class="text-end text-nowrap">
-                                <c:if test="${item.trangThai == 'Đã đặt'}">
-                                    <form method="post" action="${ctx}/account/dat-phong" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?');">
-                                        <input type="hidden" name="action" value="cancel"><input type="hidden" name="idDatPhong" value="${item.idDatPhong}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Hủy đặt phòng</button>
-                                    </form>
-                                </c:if>
+                                <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                                    <c:if test="${item.trangThai != 'Đã hủy'}">
+                                        <c:url var="payUrl" value="/account/thanh-toan">
+                                            <c:param name="idDatPhong" value="${item.idDatPhong}" />
+                                        </c:url>
+                                        <a href="${payUrl}" class="btn btn-sm ${item.trangThai == 'Đã trả phòng' ? 'btn-pcx-outline' : 'btn-pcx-primary'} text-nowrap">
+                                            <c:choose>
+                                                <c:when test="${item.trangThai == 'Đã trả phòng'}"><i class="bi bi-receipt me-1" aria-hidden="true"></i>Biên lai</c:when>
+                                                <c:otherwise><i class="bi bi-credit-card me-1" aria-hidden="true"></i>Thanh toán</c:otherwise>
+                                            </c:choose>
+                                        </a>
+                                    </c:if>
+                                    <c:if test="${item.trangThai == 'Đã đặt'}">
+                                        <form method="post" action="${ctx}/account/dat-phong" class="d-inline" onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn này?');">
+                                            <input type="hidden" name="action" value="cancel"><input type="hidden" name="idDatPhong" value="${item.idDatPhong}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Hủy đặt phòng</button>
+                                        </form>
+                                    </c:if>
+                                </div>
                             </td>
                         </tr>
                     </c:forEach>

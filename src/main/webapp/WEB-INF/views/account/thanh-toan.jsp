@@ -9,7 +9,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
             <h1 class="h3 fw-semibold mb-1">Thanh toán &amp; Biên lai</h1>
-            <p class="text-muted mb-0">Theo dõi hóa đơn lưu trú, thanh toán trực tuyến và xem biên lai giao dịch</p>
+            <p class="text-muted mb-0 luna-no-print">Theo dõi hóa đơn lưu trú, thanh toán trực tuyến và xem biên lai giao dịch</p>
         </div>
         <c:if test="${not empty khachHang}">
             <span class="pcx-badge pcx-badge-neutral"><i class="bi bi-person me-1" aria-hidden="true"></i><c:out value="${khachHang.hoTen}"/></span>
@@ -17,13 +17,13 @@
     </div>
 
     <c:if test="${not empty message}">
-        <div class="alert alert-success alert-dismissible fade show" role="status" aria-live="polite">
+        <div class="alert alert-success alert-dismissible fade show luna-no-print" role="status" aria-live="polite">
             <i class="bi bi-check-circle me-1" aria-hidden="true"></i> <c:out value="${message}"/>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
     </c:if>
     <c:if test="${not empty error}">
-        <div class="alert alert-danger alert-dismissible fade show" role="alert" aria-live="polite">
+        <div class="alert alert-danger alert-dismissible fade show luna-no-print" role="alert" aria-live="polite">
             <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> <c:out value="${error}"/>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng thông báo"></button>
         </div>
@@ -31,20 +31,20 @@
 
     <div class="row g-4">
         <!-- CỘT TRÁI: DANH SÁCH ĐƠN & HÓA ĐƠN CỦA KHÁCH -->
-        <div class="col-lg-7">
+        <div class="col-lg-7 luna-no-print">
             <div class="pcx-panel overflow-hidden">
                 <div class="pcx-panel-header">
                     <h2 class="h5 fw-semibold mb-0">Đơn đặt phòng &amp; Hóa đơn của bạn</h2>
                 </div>
                 <div class="table-responsive">
-                    <table class="table pcx-table align-middle mb-0">
+                    <table class="table pcx-table table-sm align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="text-nowrap">Mã đơn</th>
-                                <th>Phòng</th>
+                                <th class="text-nowrap">Mã</th>
+                                <th style="min-width: 130px;">Phòng</th>
                                 <th class="text-nowrap">Nhận – Trả</th>
                                 <th class="text-end text-nowrap">Tổng tiền</th>
-                                <th class="text-nowrap">Trạng thái HĐ</th>
+                                <th class="text-nowrap">Trạng thái</th>
                                 <th class="text-end text-nowrap">Thao tác</th>
                             </tr>
                         </thead>
@@ -56,11 +56,11 @@
                                     <td class="luna-tabular fw-semibold text-nowrap">#${dp.idDatPhong}</td>
                                     <td>
                                         <div class="fw-semibold text-nowrap"><c:out value="${p.soPhong}"/></div>
-                                        <small class="text-muted"><c:out value="${mapLoaiPhong[p.idLoaiPhong].tenLoai}"/></small>
+                                        <small class="text-muted d-block"><c:out value="${mapLoaiPhong[p.idLoaiPhong].tenLoai}"/></small>
                                     </td>
-                                    <td class="small luna-tabular">
-                                        <fmt:formatDate value="${dp.ngayCheckin}" pattern="dd/MM/yyyy"/> –
-                                        <fmt:formatDate value="${dp.ngayCheckout}" pattern="dd/MM/yyyy"/>
+                                    <td class="small luna-tabular text-nowrap">
+                                        <div><fmt:formatDate value="${dp.ngayCheckin}" pattern="dd/MM/yyyy"/></div>
+                                        <div class="text-muted">→ <fmt:formatDate value="${dp.ngayCheckout}" pattern="dd/MM/yyyy"/></div>
                                     </td>
                                     <td class="text-end luna-tabular fw-semibold text-nowrap">
                                         <c:choose>
@@ -93,7 +93,7 @@
                                         <c:url var="detailPayUrl" value="/account/thanh-toan">
                                             <c:param name="idDatPhong" value="${dp.idDatPhong}" />
                                         </c:url>
-                                        <a href="${detailPayUrl}" class="btn btn-sm btn-pcx-outline text-nowrap">
+                                        <a href="${detailPayUrl}" class="btn btn-sm btn-pcx-outline px-2 py-1 text-nowrap">
                                             <i class="bi bi-receipt me-1" aria-hidden="true"></i>Chi tiết
                                         </a>
                                     </td>
@@ -111,7 +111,7 @@
         </div>
 
         <!-- CỘT PHẢI: BIÊN LAI & FORM THANH TOÁN TRỰC TUYẾN -->
-        <div class="col-lg-5">
+        <div class="col-lg-5 luna-print-receipt">
             <div class="pcx-panel p-3 p-md-4">
                 <c:choose>
                     <c:when test="${not empty selectedDP}">
@@ -123,7 +123,7 @@
                                 </c:choose>
                             </h2>
                             <c:if test="${not empty selectedHD}">
-                                <button type="button" onclick="window.print()" class="btn btn-sm btn-pcx-outline text-nowrap">
+                                <button type="button" onclick="window.print()" class="btn btn-sm btn-pcx-outline text-nowrap luna-no-print">
                                     <i class="bi bi-printer me-1" aria-hidden="true"></i>In biên lai
                                 </button>
                             </c:if>
@@ -179,7 +179,7 @@
 
                         <!-- Form thanh toán online khi vẫn còn số tiền cần trả -->
                         <c:if test="${conLai > 0 && (empty selectedHD || selectedHD.trangThai != 'Đã hủy')}">
-                            <form method="post" action="${ctx}/account/thanh-toan" class="mb-4">
+                            <form method="post" action="${ctx}/account/thanh-toan" class="mb-4 luna-no-print">
                                 <input type="hidden" name="idDatPhong" value="${selectedDP.idDatPhong}" />
                                 <div class="mb-3">
                                     <label for="ttSoTien" class="form-label small fw-semibold">Số tiền thanh toán (VNĐ)</label>
@@ -190,9 +190,59 @@
                                 <div class="mb-3">
                                     <label for="ttPhuongThuc" class="form-label small fw-semibold">Phương thức thanh toán</label>
                                     <select id="ttPhuongThuc" name="phuongThuc" class="form-select" required>
-                                        <option value="Chuyển khoản">Chuyển khoản trực tuyến (QR / Banking / Ví điện tử)</option>
+                                        <option value="Chuyển khoản">Chuyển khoản ngân hàng / Quét mã QR</option>
                                     </select>
                                 </div>
+
+                                <div class="luna-qr-box mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="pcx-badge pcx-badge-info"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>VietQR</span>
+                                        <span class="small text-muted fw-medium">Chuyển khoản nhanh 24/7</span>
+                                    </div>
+                                    <div class="text-center my-2">
+                                        <div class="luna-qr-frame">
+                                            <img src="${ctx}/images/qr-thanh-toan.svg?v=1"
+                                                 alt="Mã QR chuyển khoản LUNA Homestay"
+                                                 width="156" height="156" class="img-fluid">
+                                        </div>
+                                    </div>
+                                    <div class="luna-qr-meta mt-2">
+                                        <div class="luna-qr-meta-row">
+                                            <span class="text-muted">Ngân hàng</span>
+                                            <span class="fw-semibold text-end">MB Bank (Quân Đội)</span>
+                                        </div>
+                                        <div class="luna-qr-meta-row">
+                                            <span class="text-muted">Số tài khoản</span>
+                                            <span class="d-inline-flex align-items-center gap-1">
+                                                <strong class="luna-tabular">0902 845 758</strong>
+                                                <button type="button" class="luna-copy-btn" data-copy="0902845758" aria-label="Sao chép số tài khoản">
+                                                    <i class="bi bi-copy" aria-hidden="true"></i><span>Chép</span>
+                                                </button>
+                                            </span>
+                                        </div>
+                                        <div class="luna-qr-meta-row">
+                                            <span class="text-muted">Chủ tài khoản</span>
+                                            <span class="fw-semibold text-end">LUNA HOMESTAY DA LAT</span>
+                                        </div>
+                                        <div class="luna-qr-meta-row">
+                                            <span class="text-muted">Nội dung CK</span>
+                                            <span class="d-inline-flex align-items-center gap-1">
+                                                <strong class="luna-tabular">LUNA DON ${selectedDP.idDatPhong}</strong>
+                                                <button type="button" class="luna-copy-btn" data-copy="LUNA DON ${selectedDP.idDatPhong}" aria-label="Sao chép nội dung chuyển khoản">
+                                                    <i class="bi bi-copy" aria-hidden="true"></i><span>Chép</span>
+                                                </button>
+                                            </span>
+                                        </div>
+                                        <div class="luna-qr-meta-row">
+                                            <span class="text-muted">Số tiền</span>
+                                            <strong id="lunaQrAmount" class="luna-tabular text-danger"><fmt:formatNumber value="${conLai}" pattern="#,##0"/> đ</strong>
+                                        </div>
+                                    </div>
+                                    <p class="small text-muted mb-0 mt-2">
+                                        Quét mã bằng ứng dụng ngân hàng hoặc ví điện tử, sau đó bấm xác nhận bên dưới để hoàn tất.
+                                    </p>
+                                </div>
+
                                 <button type="submit" class="btn btn-pcx-primary w-100">
                                     <i class="bi bi-credit-card me-1" aria-hidden="true"></i>Xác nhận thanh toán trực tuyến
                                 </button>
@@ -240,5 +290,54 @@
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    var amountInput = document.getElementById('ttSoTien');
+    var qrAmount = document.getElementById('lunaQrAmount');
+    if (amountInput && qrAmount) {
+        var fmt = new Intl.NumberFormat('vi-VN');
+        amountInput.addEventListener('input', function () {
+            var val = Number(amountInput.value);
+            if (!Number.isFinite(val) || val < 0) val = 0;
+            qrAmount.textContent = fmt.format(Math.round(val)) + ' đ';
+        });
+    }
+
+    document.querySelectorAll('.luna-copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var text = btn.getAttribute('data-copy') || '';
+            var icon = btn.querySelector('i');
+            var label = btn.querySelector('span');
+            var markCopied = function () {
+                btn.classList.add('is-copied');
+                if (icon) icon.className = 'bi bi-check-lg';
+                if (label) label.textContent = 'Đã chép';
+                setTimeout(function () {
+                    btn.classList.remove('is-copied');
+                    if (icon) icon.className = 'bi bi-copy';
+                    if (label) label.textContent = 'Chép';
+                }, 1500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(markCopied).catch(function () {});
+            } else {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    markCopied();
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            }
+        });
+    });
+})();
+</script>
 
 <jsp:include page="/WEB-INF/views/layout/footer.jsp" />

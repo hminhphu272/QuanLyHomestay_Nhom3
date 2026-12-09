@@ -1129,6 +1129,15 @@ button, .btn, input, select, textarea {
     vertical-align: middle;
 }
 
+.pcx-table.table-sm thead th {
+    font-size: 0.72rem;
+    padding: 0.55rem 0.6rem;
+}
+
+.pcx-table.table-sm tbody td {
+    padding: 0.55rem 0.6rem;
+}
+
 .pcx-table tbody tr.table-primary > td,
 .pcx-table tbody tr.table-primary > th {
     background-color: var(--pcx-accent-soft) !important;
@@ -1144,6 +1153,10 @@ button, .btn, input, select, textarea {
     padding: 0.56rem 0.88rem;
     font-size: 0.92rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-select {
+    padding: 0.56rem 2.25rem 0.56rem 0.88rem;
 }
 
 .form-control::placeholder {
@@ -1470,5 +1483,99 @@ button, .btn, input, select, textarea {
     .pcx-card:hover .pcx-card-img,
     .luna-back-to-top:hover {
         transform: none;
+    }
+}
+
+/* ===== QR BANK TRANSFER BOX & PRINT RECEIPT ===== */
+.luna-qr-box {
+    background: #FBF8F1;
+    border: 1px solid var(--pcx-border);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.luna-qr-frame {
+    background: #FFFFFF;
+    border: 1px solid var(--pcx-border);
+    border-radius: 12px;
+    padding: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--pcx-shadow-sm);
+}
+
+.luna-qr-frame img {
+    width: 156px;
+    height: 156px;
+    display: block;
+}
+
+.luna-qr-meta {
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.luna-qr-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.34rem 0;
+    border-bottom: 1px dashed var(--pcx-border);
+}
+
+.luna-qr-meta-row:last-child {
+    border-bottom: none;
+}
+
+.luna-copy-btn {
+    border: 1px solid var(--pcx-border);
+    background: var(--pcx-surface);
+    color: var(--pcx-ink);
+    border-radius: 7px;
+    padding: 0.12rem 0.45rem;
+    min-height: 28px;
+    font-size: 0.76rem;
+    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.luna-copy-btn:hover {
+    border-color: var(--pcx-accent);
+    color: var(--pcx-accent-dark);
+    background: var(--pcx-accent-soft);
+}
+
+.luna-copy-btn.is-copied {
+    border-color: #B5CFC4;
+    background: var(--pcx-green-soft);
+    color: var(--pcx-green-dark);
+}
+
+@media print {
+    .pcx-navbar,
+    .pcx-footer,
+    .luna-back-to-top,
+    .luna-no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #FFFFFF !important;
+    }
+
+    .luna-print-receipt {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+
+    .pcx-panel {
+        border: 1px solid #CCCCCC !important;
+        box-shadow: none !important;
     }
 }
