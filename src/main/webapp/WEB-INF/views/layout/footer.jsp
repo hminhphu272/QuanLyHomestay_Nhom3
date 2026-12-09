@@ -28,7 +28,7 @@
                 <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
                     <li><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>Khu đồi thông ngoại ô, TP. Đà Lạt, Lâm Đồng</li>
                     <li><i class="bi bi-telephone me-2" aria-hidden="true"></i>Hotline đặt phòng: <a href="tel:0902845758" class="luna-tabular fw-semibold">0902 845 758</a></li>
-                    <li><i class="bi bi-envelope me-2" aria-hidden="true"></i><a href="mailto:hello@lunahomestay.vn">hello@lunahomestay.vn</a></li>
+                    <li><i class="bi bi-envelope me-2" aria-hidden="true"></i><a href="mailto:phuhmts02625@gmail.com">phuhmts02625@gmail.com</a></li>
                     <li><i class="bi bi-clock me-2" aria-hidden="true"></i>Nhận phòng <span class="luna-tabular">14:00</span> &middot; Trả phòng <span class="luna-tabular">12:00</span></li>
                 </ul>
             </div>
