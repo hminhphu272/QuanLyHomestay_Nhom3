@@ -1156,7 +1156,22 @@ button, .btn, input, select, textarea {
 }
 
 .form-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
     padding: 0.56rem 2.25rem 0.56rem 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.form-select:not(.form-select-sm):not([multiple]):not([size]) {
+    height: 44px;
+    line-height: 1.35;
+}
+
+.form-select.form-select-sm {
+    padding: 0.35rem 2rem 0.35rem 0.65rem;
 }
 
 .form-control::placeholder {
@@ -1509,6 +1524,24 @@ button, .btn, input, select, textarea {
     width: 156px;
     height: 156px;
     display: block;
+}
+
+.luna-qr-frame-lg img {
+    width: 196px;
+    height: 196px;
+}
+
+.luna-qr-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.78rem;
+    border-radius: 999px;
+    background: var(--pcx-amber-soft);
+    border: 1px solid #EED092;
+    color: var(--pcx-amber);
+    font-size: 0.8rem;
+    font-weight: 500;
 }
 
 .luna-qr-meta {

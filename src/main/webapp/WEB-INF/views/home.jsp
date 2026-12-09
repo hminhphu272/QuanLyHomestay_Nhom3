@@ -219,16 +219,16 @@
                                         <p class="luna-room-desc mb-3"><c:out value="${lp.moTa}"/></p>
                                     </c:if>
 
-                                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-end gap-2">
+                                    <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-end gap-2">
                                         <div>
                                             <div class="text-muted" style="font-size: 0.78rem; font-weight: 500;">Giá mỗi đêm</div>
-                                            <div class="pcx-price">
+                                            <div class="pcx-price" style="font-size: 1.05rem;">
                                                 <fmt:formatNumber value="${lp.gia}" pattern="#,###" />₫
                                             </div>
                                         </div>
                                         <c:choose>
                                             <c:when test="${p.trangThai == 'Trống'}">
-                                                <span class="pcx-badge pcx-badge-success">
+                                                <span class="pcx-badge pcx-badge-success px-2">
                                                     <i class="bi bi-check2-circle" aria-hidden="true"></i>Sẵn sàng
                                                 </span>
                                             </c:when>

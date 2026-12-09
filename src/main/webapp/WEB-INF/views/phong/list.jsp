@@ -18,34 +18,34 @@
 
     <form action="${ctx}/phong" method="get" class="pcx-panel p-3 p-md-4 mb-4">
         <div class="row g-3 align-items-end">
-            <div class="col-md-4 col-lg-2">
+            <div class="col-md-6 col-lg-3">
                 <label for="loai" class="form-label small fw-medium text-muted">Hạng phòng</label>
                 <select id="loai" name="loai" class="form-select">
                     <option value="">Tất cả hạng phòng</option>
                     <c:forEach var="type" items="${roomTypes}">
                         <option value="${type.idLoaiPhong}" ${selectedLoai == type.idLoaiPhong ? 'selected' : ''}>
-                            <c:out value="${type.tenLoai}"/> · <fmt:formatNumber value="${type.gia}" pattern="#,###"/>₫/đêm
+                            <c:out value="${type.tenLoai}"/> (<fmt:formatNumber value="${type.gia}" pattern="#,###"/>₫)
                         </option>
                     </c:forEach>
                 </select>
             </div>
-            <div class="col-sm-6 col-md-4 col-lg-2">
+            <div class="col-sm-6 col-md-3 col-lg-2">
                 <label for="ngayCheckin" class="form-label small fw-medium text-muted">Ngày nhận phòng</label>
                 <input id="ngayCheckin" name="ngayCheckin" type="date" class="form-control"
                        min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckin}'/>" autocomplete="off">
             </div>
-            <div class="col-sm-6 col-md-4 col-lg-2">
+            <div class="col-sm-6 col-md-3 col-lg-2">
                 <label for="ngayCheckout" class="form-label small fw-medium text-muted">Ngày trả phòng</label>
                 <input id="ngayCheckout" name="ngayCheckout" type="date" class="form-control"
                        min="<c:out value='${today}'/>" value="<c:out value='${ngayCheckout}'/>" autocomplete="off">
             </div>
-            <div class="col-6 col-md-4 col-lg-2">
-                <label for="sucChua" class="form-label small fw-medium text-muted">Số khách tối thiểu</label>
+            <div class="col-6 col-md-3 col-lg-1">
+                <label for="sucChua" class="form-label small fw-medium text-muted">Khách</label>
                 <input id="sucChua" name="sucChua" type="number" min="1" max="20" inputmode="numeric"
                        class="form-control luna-tabular" autocomplete="off"
-                       placeholder="Số khách" value="<c:out value='${sucChua}'/>">
+                       aria-label="Số khách tối thiểu" placeholder="Từ" value="<c:out value='${sucChua}'/>">
             </div>
-            <div class="col-6 col-md-4 col-lg-2">
+            <div class="col-6 col-md-5 col-lg-2">
                 <label for="giaToiDa" class="form-label small fw-medium text-muted">Giá tối đa (₫)</label>
                 <input id="giaToiDa" name="giaToiDa" type="number" min="0" step="50000" inputmode="numeric"
                        class="form-control luna-tabular" autocomplete="off"

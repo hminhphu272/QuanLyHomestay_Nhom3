@@ -179,7 +179,7 @@
 
                         <!-- Form thanh toán online khi vẫn còn số tiền cần trả -->
                         <c:if test="${conLai > 0 && (empty selectedHD || selectedHD.trangThai != 'Đã hủy')}">
-                            <form method="post" action="${ctx}/account/thanh-toan" class="mb-4 luna-no-print">
+                            <form id="lunaPayForm" method="post" action="${ctx}/account/thanh-toan" class="mb-4 luna-no-print">
                                 <input type="hidden" name="idDatPhong" value="${selectedDP.idDatPhong}" />
                                 <div class="mb-3">
                                     <label for="ttSoTien" class="form-label small fw-semibold">Số tiền thanh toán (VNĐ)</label>
@@ -193,58 +193,8 @@
                                         <option value="Chuyển khoản">Chuyển khoản ngân hàng / Quét mã QR</option>
                                     </select>
                                 </div>
-
-                                <div class="luna-qr-box mb-3">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="pcx-badge pcx-badge-info"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>VietQR</span>
-                                        <span class="small text-muted fw-medium">Chuyển khoản nhanh 24/7</span>
-                                    </div>
-                                    <div class="text-center my-2">
-                                        <div class="luna-qr-frame">
-                                            <img src="${ctx}/images/qr-thanh-toan.svg?v=1"
-                                                 alt="Mã QR chuyển khoản LUNA Homestay"
-                                                 width="156" height="156" class="img-fluid">
-                                        </div>
-                                    </div>
-                                    <div class="luna-qr-meta mt-2">
-                                        <div class="luna-qr-meta-row">
-                                            <span class="text-muted">Ngân hàng</span>
-                                            <span class="fw-semibold text-end">MB Bank (Quân Đội)</span>
-                                        </div>
-                                        <div class="luna-qr-meta-row">
-                                            <span class="text-muted">Số tài khoản</span>
-                                            <span class="d-inline-flex align-items-center gap-1">
-                                                <strong class="luna-tabular">0902 845 758</strong>
-                                                <button type="button" class="luna-copy-btn" data-copy="0902845758" aria-label="Sao chép số tài khoản">
-                                                    <i class="bi bi-copy" aria-hidden="true"></i><span>Chép</span>
-                                                </button>
-                                            </span>
-                                        </div>
-                                        <div class="luna-qr-meta-row">
-                                            <span class="text-muted">Chủ tài khoản</span>
-                                            <span class="fw-semibold text-end">LUNA HOMESTAY DA LAT</span>
-                                        </div>
-                                        <div class="luna-qr-meta-row">
-                                            <span class="text-muted">Nội dung CK</span>
-                                            <span class="d-inline-flex align-items-center gap-1">
-                                                <strong class="luna-tabular">LUNA DON ${selectedDP.idDatPhong}</strong>
-                                                <button type="button" class="luna-copy-btn" data-copy="LUNA DON ${selectedDP.idDatPhong}" aria-label="Sao chép nội dung chuyển khoản">
-                                                    <i class="bi bi-copy" aria-hidden="true"></i><span>Chép</span>
-                                                </button>
-                                            </span>
-                                        </div>
-                                        <div class="luna-qr-meta-row">
-                                            <span class="text-muted">Số tiền</span>
-                                            <strong id="lunaQrAmount" class="luna-tabular text-danger"><fmt:formatNumber value="${conLai}" pattern="#,##0"/> đ</strong>
-                                        </div>
-                                    </div>
-                                    <p class="small text-muted mb-0 mt-2">
-                                        Quét mã bằng ứng dụng ngân hàng hoặc ví điện tử, sau đó bấm xác nhận bên dưới để hoàn tất.
-                                    </p>
-                                </div>
-
-                                <button type="submit" class="btn btn-pcx-primary w-100">
-                                    <i class="bi bi-credit-card me-1" aria-hidden="true"></i>Xác nhận thanh toán trực tuyến
+                                <button id="lunaOpenQrBtn" type="button" class="btn btn-pcx-primary w-100">
+                                    <i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i>Thanh toán bằng mã QR
                                 </button>
                             </form>
                         </c:if>
@@ -291,17 +241,163 @@
     </div>
 </div>
 
+<c:if test="${not empty selectedDP && conLai > 0 && (empty selectedHD || selectedHD.trangThai != 'Đã hủy')}">
+    <div class="modal fade luna-no-print" id="lunaQrModal" tabindex="-1" aria-labelledby="lunaQrModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header border-bottom" style="background: #FBF8F1;">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="pcx-badge pcx-badge-info"><i class="bi bi-qr-code-scan" aria-hidden="true"></i>VietQR</span>
+                        <h2 class="h5 fw-semibold mb-0" id="lunaQrModalLabel">Quét mã QR thanh toán</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng cửa sổ QR"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-3">
+                        <div class="luna-qr-countdown mb-3">
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            <span>Mã QR có hiệu lực trong <strong id="lunaQrTimer" class="luna-tabular">15:00</strong></span>
+                        </div>
+                        <div>
+                            <div class="luna-qr-frame luna-qr-frame-lg">
+                                <img src="${ctx}/images/qr-thanh-toan.svg?v=1"
+                                     alt="Mã QR chuyển khoản LUNA Homestay"
+                                     width="196" height="196" class="img-fluid">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="luna-qr-box">
+                        <div class="luna-qr-meta">
+                            <div class="luna-qr-meta-row">
+                                <span class="text-muted">Ngân hàng</span>
+                                <span class="fw-semibold text-end">MB Bank (Quân Đội)</span>
+                            </div>
+                            <div class="luna-qr-meta-row">
+                                <span class="text-muted">Số tài khoản</span>
+                                <span class="d-inline-flex align-items-center gap-1">
+                                    <strong class="luna-tabular">0902 845 758</strong>
+                                    <button type="button" class="luna-copy-btn" data-copy="0902845758" aria-label="Sao chép số tài khoản">
+                                        <i class="bi bi-copy" aria-hidden="true"></i><span>Chép</span>
+                                    </button>
+                                </span>
+                            </div>
+                            <div class="luna-qr-meta-row">
+                                <span class="text-muted">Chủ tài khoản</span>
+                                <span class="fw-semibold text-end">LUNA HOMESTAY DA LAT</span>
+                            </div>
+                            <div class="luna-qr-meta-row">
+                                <span class="text-muted">Nội dung CK</span>
+                                <span class="d-inline-flex align-items-center gap-1">
+                                    <strong class="luna-tabular">LUNA DON ${selectedDP.idDatPhong}</strong>
+                                    <button type="button" class="luna-copy-btn" data-copy="LUNA DON ${selectedDP.idDatPhong}" aria-label="Sao chép nội dung chuyển khoản">
+                                        <i class="bi bi-copy" aria-hidden="true"></i><span>Chép</span>
+                                    </button>
+                                </span>
+                            </div>
+                            <div class="luna-qr-meta-row">
+                                <span class="text-muted">Số tiền</span>
+                                <strong id="lunaQrAmount" class="luna-tabular text-danger"><fmt:formatNumber value="${conLai}" pattern="#,##0"/> đ</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="small text-muted mb-0 mt-3">
+                        Mở ứng dụng ngân hàng hoặc ví điện tử để quét mã QR, sau khi hoàn tất chuyển khoản hãy bấm xác nhận bên dưới để xuất biên lai.
+                    </p>
+                </div>
+                <div class="modal-footer border-top d-flex flex-wrap justify-content-between gap-2" style="background: #FBF8F1;">
+                    <button type="button" class="btn btn-pcx-outline" data-bs-dismiss="modal">Đóng</button>
+                    <button id="lunaConfirmPaidBtn" type="button" class="btn btn-pcx-primary">
+                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Tôi đã chuyển khoản — Xác nhận hoàn tất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</c:if>
+
 <script>
 (function () {
+    var payForm = document.getElementById('lunaPayForm');
+    var openQrBtn = document.getElementById('lunaOpenQrBtn');
+    var confirmPaidBtn = document.getElementById('lunaConfirmPaidBtn');
+    var modalEl = document.getElementById('lunaQrModal');
     var amountInput = document.getElementById('ttSoTien');
     var qrAmount = document.getElementById('lunaQrAmount');
-    if (amountInput && qrAmount) {
-        var fmt = new Intl.NumberFormat('vi-VN');
-        amountInput.addEventListener('input', function () {
-            var val = Number(amountInput.value);
-            if (!Number.isFinite(val) || val < 0) val = 0;
-            qrAmount.textContent = fmt.format(Math.round(val)) + ' đ';
+    var timerEl = document.getElementById('lunaQrTimer');
+    var fmt = new Intl.NumberFormat('vi-VN');
+    var countdownHandle = null;
+    var confirmed = false;
+
+    function syncAmount() {
+        if (!amountInput || !qrAmount) return;
+        var val = Number(amountInput.value);
+        if (!Number.isFinite(val) || val < 0) val = 0;
+        qrAmount.textContent = fmt.format(Math.round(val)) + ' đ';
+    }
+
+    function stopCountdown() {
+        if (countdownHandle) {
+            clearInterval(countdownHandle);
+            countdownHandle = null;
+        }
+    }
+
+    function startCountdown() {
+        stopCountdown();
+        if (!timerEl) return;
+        var seconds = 15 * 60;
+        var render = function () {
+            var m = Math.floor(seconds / 60);
+            var s = seconds % 60;
+            timerEl.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+        };
+        render();
+        countdownHandle = setInterval(function () {
+            if (seconds > 0) {
+                seconds -= 1;
+                render();
+            } else {
+                stopCountdown();
+            }
+        }, 1000);
+    }
+
+    function openQrModal() {
+        if (!payForm || !modalEl) return;
+        if (payForm.reportValidity && !payForm.reportValidity()) return;
+        syncAmount();
+        startCountdown();
+        if (window.bootstrap && bootstrap.Modal) {
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    }
+
+    if (openQrBtn) {
+        openQrBtn.addEventListener('click', openQrModal);
+    }
+
+    if (payForm) {
+        payForm.addEventListener('submit', function (e) {
+            if (!confirmed) {
+                e.preventDefault();
+                openQrModal();
+            }
         });
+    }
+
+    if (confirmPaidBtn && payForm) {
+        confirmPaidBtn.addEventListener('click', function () {
+            confirmed = true;
+            confirmPaidBtn.disabled = true;
+            confirmPaidBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Đang xác nhận...';
+            payForm.submit();
+        });
+    }
+
+    if (modalEl) {
+        modalEl.addEventListener('hidden.bs.modal', stopCountdown);
     }
 
     document.querySelectorAll('.luna-copy-btn').forEach(function (btn) {
