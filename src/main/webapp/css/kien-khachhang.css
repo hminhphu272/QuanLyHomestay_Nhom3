@@ -1,0 +1,115 @@
+.luna-pass-btn {
+    border-color: var(--pcx-border);
+    background-color: var(--pcx-surface);
+    color: var(--pcx-muted);
+}
+
+.luna-pass-btn:hover {
+    background-color: var(--pcx-surface-soft);
+    border-color: var(--pcx-border);
+    color: var(--pcx-ink);
+}
+
+.luna-oauth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--pcx-muted);
+    font-size: 0.84rem;
+    margin: 1.35rem 0 1rem;
+}
+
+.luna-oauth-divider::before,
+.luna-oauth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--pcx-border-soft);
+}
+
+.btn-oauth {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.55rem 1rem;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-oauth:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--pcx-shadow-sm);
+}
+
+.btn-oauth-google {
+    background: #FFFFFF;
+    color: var(--pcx-ink) !important;
+    border: 1px solid var(--pcx-border);
+}
+
+.btn-oauth-google:hover {
+    background: var(--pcx-bg);
+}
+
+.btn-oauth-github {
+    background: var(--pcx-night);
+    color: #F7F2E8 !important;
+    border: 1px solid var(--pcx-night);
+}
+
+.btn-oauth-github:hover {
+    background: var(--pcx-night-soft);
+}
+
+.luna-avatar-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--pcx-night);
+    color: var(--pcx-gold);
+    border: 2px solid rgba(226, 190, 125, 0.55);
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.luna-star-picker {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 0.25rem;
+}
+
+.luna-star-picker input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.luna-star-picker label {
+    font-size: 1.55rem;
+    color: #D2C8B4;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0.15rem;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.luna-star-picker label:hover,
+.luna-star-picker label:hover ~ label,
+.luna-star-picker input:checked ~ label {
+    color: #B88022;
+}
+
+.luna-star-picker label:hover {
+    transform: scale(1.1);
+}
